@@ -4,12 +4,16 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
+%global release_date 2026-11-24
+
 # TODO: Maybe we need to remove this for licensing reasons
 %bcond fdk_aac 0
 
 # TODO: Official branding is tricky
 # https://www.mozilla.org/en-US/foundation/trademarks/policy/
 %bcond official_branding 0
+
+%bcond pgo %["%{_target_cpu}" == "x86_64"]
 
 Name:           firefox
 Version:        161.0
@@ -289,11 +293,13 @@ BuildRequires:  pkgconfig(zlib)
 BuildRequires:  rust
 BuildRequires:  unzip
 BuildRequires:  zip
+%if %{with pgo}
 # For PGO desktop
 #BuildRequires:  kscreenlocker
 BuildRequires:  kf6-kconfig
 BuildRequires:  kf6-kwallet
 BuildRequires:  kwin
+%endif
 BuildRequires:  desktop-file-utils
 
 Requires:       ffmpeg
@@ -415,7 +421,7 @@ echo "export RANLIB=\"llvm-ranlib\"" >> .mozconfig
 echo "ac_add_options --with-libclang-path=`llvm-config --libdir`" >> .mozconfig
 
 # https://firefox-source-docs.mozilla.org/build/buildsystem/pgo.html
-%ifarch x86_64
+%if %{with pgo}
 echo "ac_add_options MOZ_PGO=1" >> .mozconfig
 
 cp %{SOURCE205} .
@@ -504,7 +510,7 @@ sed -e "s/__NAME__/%(source /etc/os-release; echo ${NAME})/" \
 # We modify the upstream one here
 mkdir -p %{buildroot}%{_datadir}/metainfo
 sed -e "s/__VERSION__/%{version}/" \
-    -e "s/__DATE__/$(date '+%F')/" \
+    -e "s/__DATE__/%{release_date}/" \
     %{SOURCE204} > %{buildroot}%{_datadir}/metainfo/firefox.appdata.xml
 
 # Install license file

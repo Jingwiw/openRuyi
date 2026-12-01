@@ -24,19 +24,14 @@ VCS:            git:https://github.com/NLnetLabs/unbound
 Source0:        https://nlnetlabs.nl/downloads/unbound/unbound-%{version}.tar.gz
 Source2:        unbound.service
 Source3:        unbound.munin
-Source4:        unbound_munin_
 Source5:        root.key
 Source6:        unbound-keygen.service
 Source7:        tmpfiles-unbound.conf
-Source8:        example.com.key
-Source9:        example.com.conf
-Source10:       block-example.com.conf
 #!RemoteAsset:  sha256:18ce7215812d1a2cad8d9d4d3d7c26f7235a9b5ec6f0c1e214e15230fd4f9e24
 Source11:       https://data.iana.org/root-anchors/icannbundle.pem
 Source12:       root.anchor
 Source13:       unbound.sysconfig
 Source14:       unbound-anchor.timer
-Source15:       unbound-munin.README
 Source16:       unbound-anchor.service
 Source17:       unbound.sysusers
 BuildSystem:    autotools
@@ -188,9 +183,6 @@ install -d -m 0755 %{buildroot}%{_tmpfilesdir}/ %{buildroot}%{_sharedstatedir}/u
 install -m 0644 %{SOURCE7} %{buildroot}%{_tmpfilesdir}/unbound.conf
 # Install directories for easier config file drop in
 mkdir -p %{buildroot}%{_sysconfdir}/unbound/{keys.d,conf.d,local.d}
-install -m 0640 -p %{SOURCE8} %{buildroot}%{_sysconfdir}/unbound/keys.d/
-install -m 0640 -p %{SOURCE9} %{buildroot}%{_sysconfdir}/unbound/conf.d/
-install -m 0640 -p %{SOURCE10} %{buildroot}%{_sysconfdir}/unbound/local.d/
 install -p -m 0644 %{SOURCE11} %{buildroot}%{_sysconfdir}/unbound
 # We keep a copy of the root key in old location
 # In case user has changed the configuration and we wouldn't update it there
@@ -198,17 +190,14 @@ install -m 0644 %{SOURCE12} %{buildroot}%{_sharedstatedir}/unbound/root.key
 install -D -p -m 0644 %{SOURCE13} %{buildroot}%{_sysconfdir}/sysconfig/unbound
 
 install -p -m 0644 %{SOURCE14} %{buildroot}%{_unitdir}/unbound-anchor.timer
-install -p -m 0644 %{SOURCE15} .
 install -p -m 0644 %{SOURCE16} %{buildroot}%{_unitdir}/unbound-anchor.service
 # sysusers.d
 install -Dm0644 %{SOURCE17} %{buildroot}%{_sysusersdir}/unbound.conf
 
 %if %{with munin}
 # Install munin plugin and its softlinks
-install -d 0755 %{buildroot}%{_sysconfdir}/munin/plugin-conf.d
-install -p -m 0644 %{SOURCE3} %{buildroot}%{_sysconfdir}/munin/plugin-conf.d/unbound
-install -d 0755 %{buildroot}%{_datadir}/munin/plugins/
-install -p -m 0755 %{SOURCE4} %{buildroot}%{_datadir}/munin/plugins/unbound
+install -D -p -m 0644 %{SOURCE3} %{buildroot}%{_sysconfdir}/munin/plugin-conf.d/unbound
+install -D -p -m 0755 contrib/unbound_munin_ %{buildroot}%{_datadir}/munin/plugins/unbound
 for plugin in unbound_munin_hits unbound_munin_queue unbound_munin_memory unbound_munin_by_type unbound_munin_by_class unbound_munin_by_opcode unbound_munin_by_rcode unbound_munin_by_flags unbound_munin_histogram; do
     ln -s unbound %{buildroot}%{_datadir}/munin/plugins/$plugin
 done
@@ -249,11 +238,11 @@ mkdir -p %{buildroot}%{_rundir}/unbound
 %attr(0644,root,root) %{_tmpfilesdir}/unbound.conf
 %attr(0644,root,root) %config(noreplace) %{_sysconfdir}/%{name}/unbound.conf
 %dir %attr(0755,root,unbound) %{_sysconfdir}/%{name}/keys.d
-%attr(0644,root,unbound) %config(noreplace) %{_sysconfdir}/%{name}/keys.d/*.key
+%ghost %config(missingok,noreplace) %{_sysconfdir}/%{name}/keys.d/example.com.key
 %dir %attr(0755,root,unbound) %{_sysconfdir}/%{name}/conf.d
-%attr(0644,root,unbound) %config(noreplace) %{_sysconfdir}/%{name}/conf.d/*.conf
+%ghost %config(missingok,noreplace) %{_sysconfdir}/%{name}/conf.d/example.com.conf
 %dir %attr(0755,root,unbound) %{_sysconfdir}/%{name}/local.d
-%attr(0644,root,unbound) %config(noreplace) %{_sysconfdir}/%{name}/local.d/*.conf
+%ghost %config(missingok,noreplace) %{_sysconfdir}/%{name}/local.d/block-example.com.conf
 %ghost %attr(0640,root,unbound) %{_sysconfdir}/%{name}/unbound_control.pem
 %ghost %attr(0640,root,unbound) %{_sysconfdir}/%{name}/unbound_control.key
 %ghost %attr(0640,root,unbound) %{_sysconfdir}/%{name}/unbound_server.pem
@@ -274,7 +263,6 @@ mkdir -p %{buildroot}%{_rundir}/unbound
 
 %if %{with munin}
 %files munin
-%doc unbound-munin.README
 %config(noreplace) %{_sysconfdir}/munin/plugin-conf.d/unbound
 %{_datadir}/munin/plugins/unbound*
 %endif

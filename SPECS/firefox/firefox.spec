@@ -13,7 +13,11 @@
 # https://www.mozilla.org/en-US/foundation/trademarks/policy/
 %bcond official_branding 0
 
-%bcond pgo %["%{_target_cpu}" == "x86_64"]
+%ifarch x86_64
+%bcond pgo 1
+%else
+%bcond pgo 0
+%endif
 
 Name:           firefox
 Version:        161.0
@@ -260,13 +264,16 @@ BuildRequires:  nodejs
 BuildRequires:  pciutils
 BuildRequires:  perl-devel
 BuildRequires:  pkgconfig(alsa)
-BuildRequires:  pkgconfig(aom)
+BuildRequires:  pkgconfig(aom) >= 3.0.0
 BuildRequires:  pkgconfig(bzip2)
+BuildRequires:  pkgconfig(dav1d) >= 1.2.1
 BuildRequires:  pkgconfig(dbus-glib-1)
 BuildRequires:  pkgconfig(dri)
 BuildRequires:  pkgconfig(freetype2)
 BuildRequires:  pkgconfig(gbm)
 BuildRequires:  pkgconfig(gtk+-3.0)
+BuildRequires:  pkgconfig(icu-i18n) >= 78.1
+BuildRequires:  pkgconfig(icu-uc)
 BuildRequires:  pkgconfig(krb5)
 BuildRequires:  pkgconfig(libcurl)
 BuildRequires:  pkgconfig(libdrm)
@@ -362,7 +369,9 @@ ac_add_options --enable-rust-simd
 ac_add_options --enable-linker=lld
 
 # Use system libraries
+ac_add_options --with-system-av1
 ac_add_options --with-system-gbm
+ac_add_options --with-system-icu
 ac_add_options --with-system-jpeg
 ac_add_options --with-system-libdrm
 ac_add_options --with-system-libevent

@@ -305,6 +305,8 @@ BuildRequires:  desktop-file-utils
 Requires:       ffmpeg
 
 %patchlist
+# Fix halfword atomics without Zbb; https://github.com/mozilla-firefox/firefox/commit/a56eb0b68359fe20aaee49125b669876f32072b9.
+1000-riscv64-fix-halfword-atomics-without-zbb.patch
 # https://bugzilla.mozilla.org/show_bug.cgi?id=1865601
 2000-riscv64-enable-gles-rendering.patch
 2001-blindly-set-rust-rva23-target-when-needed.patch

@@ -376,7 +376,7 @@ ac_add_options --enable-system-ffi
 ac_add_options --enable-system-pixman
 
 # Multimedia & network related
-ac_add_options --enable-pulseaudio
+ac_add_options --enable-audio-backends=pulseaudio,alsa
 ac_add_options --enable-libproxy
 
 # We use wayland

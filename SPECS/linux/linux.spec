@@ -27,18 +27,18 @@
 %global patchset_release 1
 %global config_version 0
 # Initial mainline tarballs omit the .0 that the kernel Makefile reports.
-%global upstream_version 7.2.6
+%global upstream_version 7.3.6
 
 Name:           linux
-Version:        7.2.6
+Version:        7.3.6
 Release:        %{patchset_release}.%{config_version}_%autorelease
 Summary:        The Linux Kernel
 License:        GPL-2.0-only
 URL:            https://www.kernel.org/
-#!RemoteAsset:  sha256:039aef84f2b0994aeda3f4fcfc3d02ec9d7a9bbb9020ea264c43f446c860f606
+#!RemoteAsset:  sha256:8183d475a76a0faffa92d6cd500af421f589dfd0300a0f1060bb875e11d45723
 Source0:        https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-%{upstream_version}.tar.xz
-#!RemoteAsset:  sha256:0a57d5e1dd8a78fa7aefe1915ffe2a9e01e5724638b15e6c7e6fb73ed26166ca
-Source1:        https://github.com/openRuyi-Project/kernel-team-tools/releases/download/v%{upstream_version}-%{patchset_release}.%{config_version}/%{name}-v%{upstream_version}-%{patchset_release}.tar.gz
+#!RemoteAsset:  sha256:20f25d51e346096c799782397c3dfdf95e77463b2c81ffe48da6007080276c4f
+Source1:        https://github.com/openRuyi-Project/kernel-team-tools/releases/download/v%{upstream_version}-%{patchset_release}.%{config_version}/linux-v%{upstream_version}-%{patchset_release}.tar.gz
 BuildSystem:    linux
 
 # Extracted within %%prep
@@ -94,7 +94,7 @@ tools/ directory from the kernel source.
 %endif
 
 %prep
-%setup -n %{name}-%{upstream_version}
+%setup -n linux-%{upstream_version}
 patchset_dir=.openruyi-patchset
 mkdir "${patchset_dir}"
 tar -xf "%{SOURCE1}" -C "${patchset_dir}"

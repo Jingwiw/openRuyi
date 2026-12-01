@@ -1,6 +1,5 @@
 [Unit]
 Description=Unbound Control Key And Certificate Generator
-After=syslog.target 
 Before=unbound.service
 ConditionPathExists=|!/etc/unbound/unbound_control.pem
 ConditionPathExists=|!/etc/unbound/unbound_control.key
@@ -11,8 +10,10 @@ PartOf=unbound.service
 [Service]
 Type=oneshot
 Group=unbound
+ExecCondition=/bin/sh -c 'test "$$(/usr/sbin/unbound-checkconf -o control-enable)" = yes'
+ExecCondition=/bin/sh -c 'case "$$(/usr/sbin/unbound-checkconf -o control-interface | head -n 1)" in /*) exit 1;; esac'
 ExecStart=/usr/sbin/unbound-control-setup -d /etc/unbound/
-ExecStart=/sbin/restorecon /etc/unbound/*
+ExecStart=/bin/sh -c 'if test -x /usr/sbin/restorecon; then exec /usr/sbin/restorecon /etc/unbound/unbound_control.key /etc/unbound/unbound_control.pem /etc/unbound/unbound_server.key /etc/unbound/unbound_server.pem; fi'
 
 [Install]
 WantedBy=multi-user.target

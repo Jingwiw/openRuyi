@@ -14,34 +14,28 @@
 %bcond dracut 0
 
 Name:           unbound
-Version:        1.25.1
+Version:        1.26.2
 Release:        %autorelease
 Summary:        Validating, recursive, and caching DNS(SEC) resolver
 License:        BSD-3-Clause
 URL:            https://nlnetlabs.nl/projects/unbound
 VCS:            git:https://github.com/NLnetLabs/unbound
-#!RemoteAsset:  sha256:0fe8b6277b0959cfd17562debac0aa5f71e0b02dc4ffa9c60271c583edab586f
+#!RemoteAsset:  sha256:d8ee7aa6bbb3ff1be7d9e57637d0d0ec2f18273a8efff1a0afe2c665858b96f7
 Source0:        https://nlnetlabs.nl/downloads/unbound/unbound-%{version}.tar.gz
-Source2:        unbound.service
-Source3:        unbound.munin
-Source4:        unbound_munin_
-Source5:        root.key
-Source6:        unbound-keygen.service
-Source7:        tmpfiles-unbound.conf
-Source8:        example.com.key
-Source9:        example.com.conf
-Source10:       block-example.com.conf
-#!RemoteAsset:  sha256:d4c77eafb8a3bc1d68fb7c171afbd0d2a76870dae81ad18d0c584fa46ecd1eb1
-Source11:       https://data.iana.org/root-anchors/icannbundle.pem
-Source12:       root.anchor
-Source13:       unbound.sysconfig
-Source14:       unbound-anchor.timer
-Source15:       unbound-munin.README
-Source16:       unbound-anchor.service
-Source17:       unbound.sysusers
+#!RemoteAsset:  sha256:18ce7215812d1a2cad8d9d4d3d7c26f7235a9b5ec6f0c1e214e15230fd4f9e24
+Source1:        https://data.iana.org/root-anchors/icannbundle.pem
+Source2:        unbound-openruyi.conf
+Source3:        unbound.sysconfig
+Source4:        unbound-keygen.service
+Source5:        unbound.sysusers
+Source6:        tmpfiles-unbound.conf
+Source7:        root.key
+Source8:        root.anchor
+Source9:        unbound-anchor.service
+Source10:       unbound-anchor.timer
+Source11:       unbound.munin
 BuildSystem:    autotools
 
-BuildOption(conf):  --disable-rpath
 BuildOption(conf):  --disable-static
 BuildOption(conf):  --with-libevent
 BuildOption(conf):  --with-pthreads
@@ -60,7 +54,8 @@ BuildOption(conf):  --with-rootkey-file=%{_sharedstatedir}/%{name}/root.key
 BuildOption(conf):  --with-pythonmodule
 BuildOption(conf):  --with-pyunbound PYTHON=%{__python3}
 BuildOption(conf):  --enable-systemd
-BuildOption(conf):  --with-libnghttp2
+BuildOption(conf):  --with-libnghttp2=%{_prefix}
+BuildOption(conf):  --with-libexpat=%{_prefix}
 %if %{with dnstap}
 BuildOption(conf):  --enable-dnstap
 %endif
@@ -89,7 +84,6 @@ BuildRequires:  pkgconfig(python3)
 BuildRequires:  pkgconfig(libnghttp2)
 BuildRequires:  pkgconfig(libevent)
 BuildRequires:  pkgconfig(expat)
-BuildRequires:  pkgconfig(libsodium)
 %if %{with redis}
 BuildRequires:  pkgconfig(hiredis)
 %endif
@@ -120,6 +114,17 @@ BuildArch:      noarch
 
 %description    munin
 Plugin for the munin / munin-node monitoring package
+%endif
+
+%if %{with dracut}
+%package        dracut
+Summary:        Unbound resolver tools for dracut images
+Requires:       dracut
+Requires:       %{name} = %{version}-%{release}
+
+%description    dracut
+Include unbound and unbound-checkconf in dracut images.
+The image builder supplies the resolver configuration and starts the resolver.
 %endif
 
 %package        devel
@@ -163,42 +168,37 @@ Requires:       %{name}-libs = %{version}-%{release}
 %description -n python3-unbound
 Python 3 modules and extensions for unbound
 
-%conf -p
-# always regenerate configure
-autoreconf -fiv
-
 %install -a
+%if %{with dracut}
+install -d %{buildroot}%{_sysconfdir}/dracut.conf.d
+echo 'install_items+=" %{_sbindir}/unbound %{_sbindir}/unbound-checkconf "' > %{buildroot}%{_sysconfdir}/dracut.conf.d/70-unbound.conf
+%endif
 install -d -m 0755 %{buildroot}%{_unitdir} %{buildroot}%{_sysconfdir}/sysconfig
-install -p -m 0644 %{SOURCE2} %{buildroot}%{_unitdir}/unbound.service
+install -p -m 0644 contrib/unbound.service %{buildroot}%{_unitdir}/unbound.service
+install -D -m 0644 %{SOURCE2} %{buildroot}%{_unitdir}/unbound.service.d/10-openruyi.conf
 # Install root key
-install -m 0644 %{SOURCE5} %{buildroot}%{_sysconfdir}/unbound/
-install -p -m 0644 %{SOURCE6} %{buildroot}%{_unitdir}/unbound-keygen.service
+install -m 0644 %{SOURCE7} %{buildroot}%{_sysconfdir}/unbound/
+install -p -m 0644 %{SOURCE4} %{buildroot}%{_unitdir}/unbound-keygen.service
 # Install tmpfiles.d config
 install -d -m 0755 %{buildroot}%{_tmpfilesdir}/ %{buildroot}%{_sharedstatedir}/unbound
-install -m 0644 %{SOURCE7} %{buildroot}%{_tmpfilesdir}/unbound.conf
+install -m 0644 %{SOURCE6} %{buildroot}%{_tmpfilesdir}/unbound.conf
 # Install directories for easier config file drop in
 mkdir -p %{buildroot}%{_sysconfdir}/unbound/{keys.d,conf.d,local.d}
-install -m 0640 -p %{SOURCE8} %{buildroot}%{_sysconfdir}/unbound/keys.d/
-install -m 0640 -p %{SOURCE9} %{buildroot}%{_sysconfdir}/unbound/conf.d/
-install -m 0640 -p %{SOURCE10} %{buildroot}%{_sysconfdir}/unbound/local.d/
-install -p -m 0644 %{SOURCE11} %{buildroot}%{_sysconfdir}/unbound
+install -p -m 0644 %{SOURCE1} %{buildroot}%{_sysconfdir}/unbound
 # We keep a copy of the root key in old location
 # In case user has changed the configuration and we wouldn't update it there
-install -m 0644 %{SOURCE12} %{buildroot}%{_sharedstatedir}/unbound/root.key
-install -D -p -m 0644 %{SOURCE13} %{buildroot}%{_sysconfdir}/sysconfig/unbound
+install -m 0644 %{SOURCE8} %{buildroot}%{_sharedstatedir}/unbound/root.key
+install -D -p -m 0644 %{SOURCE3} %{buildroot}%{_sysconfdir}/sysconfig/unbound
 
-install -p -m 0644 %{SOURCE14} %{buildroot}%{_unitdir}/unbound-anchor.timer
-install -p -m 0644 %{SOURCE15} .
-install -p -m 0644 %{SOURCE16} %{buildroot}%{_unitdir}/unbound-anchor.service
+install -p -m 0644 %{SOURCE10} %{buildroot}%{_unitdir}/unbound-anchor.timer
+install -p -m 0644 %{SOURCE9} %{buildroot}%{_unitdir}/unbound-anchor.service
 # sysusers.d
-install -Dm0644 %{SOURCE17} %{buildroot}%{_sysusersdir}/unbound.conf
+install -Dm0644 %{SOURCE5} %{buildroot}%{_sysusersdir}/unbound.conf
 
 %if %{with munin}
 # Install munin plugin and its softlinks
-install -d 0755 %{buildroot}%{_sysconfdir}/munin/plugin-conf.d
-install -p -m 0644 %{SOURCE3} %{buildroot}%{_sysconfdir}/munin/plugin-conf.d/unbound
-install -d 0755 %{buildroot}%{_datadir}/munin/plugins/
-install -p -m 0755 %{SOURCE4} %{buildroot}%{_datadir}/munin/plugins/unbound
+install -D -p -m 0644 %{SOURCE11} %{buildroot}%{_sysconfdir}/munin/plugin-conf.d/unbound
+install -D -p -m 0755 contrib/unbound_munin_ %{buildroot}%{_datadir}/munin/plugins/unbound
 for plugin in unbound_munin_hits unbound_munin_queue unbound_munin_memory unbound_munin_by_type unbound_munin_by_class unbound_munin_by_opcode unbound_munin_by_rcode unbound_munin_by_flags unbound_munin_histogram; do
     ln -s unbound %{buildroot}%{_datadir}/munin/plugins/$plugin
 done
@@ -208,18 +208,14 @@ done
 install -m 0755 streamtcp %{buildroot}%{_sbindir}/unbound-streamtcp
 # install streamtcp man page
 install -m 0644 testcode/streamtcp.1 %{buildroot}/%{_mandir}/man1/unbound-streamtcp.1
-install -D -m 0644 contrib/libunbound.pc %{buildroot}/%{_libdir}/pkgconfig/libunbound.pc
 
 mkdir -p %{buildroot}%{_rundir}/unbound
 
-# Link unbound-control-setup.8 manpage to unbound-control.8
-echo ".so man8/unbound-control.8" > %{buildroot}/%{_mandir}/man8/unbound-control-setup.8
-
 %pre -n %{name}-libs
-%sysusers_create_package unbound %{SOURCE17}
+%sysusers_create_package unbound %{SOURCE5}
 
 %pre
-%sysusers_create_package unbound %{SOURCE17}
+%sysusers_create_package unbound %{SOURCE5}
 
 %preun
 %systemd_preun unbound.service
@@ -238,16 +234,17 @@ echo ".so man8/unbound-control.8" > %{buildroot}/%{_mandir}/man8/unbound-control
 %files
 %doc doc/CREDITS doc/FEATURES
 %{_unitdir}/unbound.service
+%{_unitdir}/unbound.service.d/
 %{_unitdir}/unbound-keygen.service
 %attr(0775,unbound,root) %dir %{_rundir}/%{name}
 %attr(0644,root,root) %{_tmpfilesdir}/unbound.conf
 %attr(0644,root,root) %config(noreplace) %{_sysconfdir}/%{name}/unbound.conf
 %dir %attr(0755,root,unbound) %{_sysconfdir}/%{name}/keys.d
-%attr(0644,root,unbound) %config(noreplace) %{_sysconfdir}/%{name}/keys.d/*.key
+%ghost %config(missingok,noreplace) %{_sysconfdir}/%{name}/keys.d/example.com.key
 %dir %attr(0755,root,unbound) %{_sysconfdir}/%{name}/conf.d
-%attr(0644,root,unbound) %config(noreplace) %{_sysconfdir}/%{name}/conf.d/*.conf
+%ghost %config(missingok,noreplace) %{_sysconfdir}/%{name}/conf.d/example.com.conf
 %dir %attr(0755,root,unbound) %{_sysconfdir}/%{name}/local.d
-%attr(0644,root,unbound) %config(noreplace) %{_sysconfdir}/%{name}/local.d/*.conf
+%ghost %config(missingok,noreplace) %{_sysconfdir}/%{name}/local.d/block-example.com.conf
 %ghost %attr(0640,root,unbound) %{_sysconfdir}/%{name}/unbound_control.pem
 %ghost %attr(0640,root,unbound) %{_sysconfdir}/%{name}/unbound_control.key
 %ghost %attr(0640,root,unbound) %{_sysconfdir}/%{name}/unbound_server.pem
@@ -268,9 +265,13 @@ echo ".so man8/unbound-control.8" > %{buildroot}/%{_mandir}/man8/unbound-control
 
 %if %{with munin}
 %files munin
-%doc unbound-munin.README
 %config(noreplace) %{_sysconfdir}/munin/plugin-conf.d/unbound
 %{_datadir}/munin/plugins/unbound*
+%endif
+
+%if %{with dracut}
+%files dracut
+%config(noreplace) %{_sysconfdir}/dracut.conf.d/70-unbound.conf
 %endif
 
 %files devel

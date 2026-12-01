@@ -9,6 +9,15 @@
 # Check https://searchfox.org/nss/source/automation/release/nspr-version.txt
 %define nspr_version 4.41
 
+# Generate integrity checks for the final RPM libraries.
+%global __spec_install_post %{macrobody:__spec_install_post} \
+    cd %{buildroot}%{_libdir} \
+    export LD_LIBRARY_PATH="$PWD" \
+    for lib in libsoftokn3 libfreebl3 libfreeblpriv3 libnssdbm3; do \
+        %{buildroot}%{_bindir}/shlibsign -i "./$lib.so" || exit 1 \
+    done \
+%{nil}
+
 Name:           nss
 Version:        3.134
 Release:        %autorelease
@@ -68,9 +77,8 @@ cp -L $DIST_DIR/bin/* %{buildroot}%{_bindir}/
 
 cp -aL dist/public/nss/*.h %{buildroot}%{_includedir}/nss3/
 
-# Install .so and .chk files from nss/lib only (exclude nspr), following symlinks
+# Install .so files from nss/lib only (exclude nspr), following symlinks
 find nss/lib -name "*.so" -path "*${TARGET_DIR}*" ! -name "libnspr*" ! -name "libplc*" ! -name "libplds*" -exec sh -c 'cp -L "$1" %{buildroot}%{_libdir}/' _ {} \;
-find nss/lib -name "*.chk" -path "*${TARGET_DIR}*" -exec sh -c 'cp -L "$1" %{buildroot}%{_libdir}/' _ {} \;
 
 sed -e 's|%%prefix%%|%{_prefix}|g' \
     -e 's|%%exec_prefix%%|%{_exec_prefix}|g' \

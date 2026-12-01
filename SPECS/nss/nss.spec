@@ -7,11 +7,11 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %define major_version 3
-%define minor_version 131
-%define patch_version 1
+%define minor_version 134
+%define patch_version 0
 
 # Check https://searchfox.org/nss/source/automation/release/nspr-version.txt
-%define nspr_version 4.39
+%define nspr_version 4.41
 
 Name:           nss
 Version:        %{major_version}.%{minor_version}.%{patch_version}
@@ -20,7 +20,7 @@ Summary:        Network Security Services
 License:        MPL-2.0
 URL:            https://developer.mozilla.org/en-US/docs/Mozilla/Projects/NSS
 VCS:            hg:https://hg.mozilla.org/projects/nss
-#!RemoteAsset:  sha256:ca0005bc77e9255d9942103e6f9756cfe311a3df72afa99860709e386eb3c167
+#!RemoteAsset:  sha256:bb3b300b457f44da9a9486917c3b33bbc5935ae3cdf60aa759a6880889439c50
 Source:         https://ftp.mozilla.org/pub/security/nss/releases/NSS_%{major_version}_%{minor_version}_RTM/src/nss-%{major_version}.%{minor_version}.tar.gz
 BuildSystem:    autotools
 

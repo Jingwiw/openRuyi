@@ -22,18 +22,18 @@ URL:            https://nlnetlabs.nl/projects/unbound
 VCS:            git:https://github.com/NLnetLabs/unbound
 #!RemoteAsset:  sha256:d8ee7aa6bbb3ff1be7d9e57637d0d0ec2f18273a8efff1a0afe2c665858b96f7
 Source0:        https://nlnetlabs.nl/downloads/unbound/unbound-%{version}.tar.gz
-Source2:        unbound.service
-Source3:        unbound.munin
-Source5:        root.key
-Source6:        unbound-keygen.service
-Source7:        tmpfiles-unbound.conf
 #!RemoteAsset:  sha256:18ce7215812d1a2cad8d9d4d3d7c26f7235a9b5ec6f0c1e214e15230fd4f9e24
-Source11:       https://data.iana.org/root-anchors/icannbundle.pem
-Source12:       root.anchor
-Source13:       unbound.sysconfig
-Source14:       unbound-anchor.timer
-Source16:       unbound-anchor.service
-Source17:       unbound.sysusers
+Source1:        https://data.iana.org/root-anchors/icannbundle.pem
+Source2:        unbound-openruyi.conf
+Source3:        unbound.sysconfig
+Source4:        unbound-keygen.service
+Source5:        unbound.sysusers
+Source6:        tmpfiles-unbound.conf
+Source7:        root.key
+Source8:        root.anchor
+Source9:        unbound-anchor.service
+Source10:       unbound-anchor.timer
+Source11:       unbound.munin
 BuildSystem:    autotools
 
 BuildOption(conf):  --disable-static
@@ -174,29 +174,30 @@ install -d %{buildroot}%{_sysconfdir}/dracut.conf.d
 echo 'install_items+=" %{_sbindir}/unbound %{_sbindir}/unbound-checkconf "' > %{buildroot}%{_sysconfdir}/dracut.conf.d/70-unbound.conf
 %endif
 install -d -m 0755 %{buildroot}%{_unitdir} %{buildroot}%{_sysconfdir}/sysconfig
-install -p -m 0644 %{SOURCE2} %{buildroot}%{_unitdir}/unbound.service
+install -p -m 0644 contrib/unbound.service %{buildroot}%{_unitdir}/unbound.service
+install -D -m 0644 %{SOURCE2} %{buildroot}%{_unitdir}/unbound.service.d/10-openruyi.conf
 # Install root key
-install -m 0644 %{SOURCE5} %{buildroot}%{_sysconfdir}/unbound/
-install -p -m 0644 %{SOURCE6} %{buildroot}%{_unitdir}/unbound-keygen.service
+install -m 0644 %{SOURCE7} %{buildroot}%{_sysconfdir}/unbound/
+install -p -m 0644 %{SOURCE4} %{buildroot}%{_unitdir}/unbound-keygen.service
 # Install tmpfiles.d config
 install -d -m 0755 %{buildroot}%{_tmpfilesdir}/ %{buildroot}%{_sharedstatedir}/unbound
-install -m 0644 %{SOURCE7} %{buildroot}%{_tmpfilesdir}/unbound.conf
+install -m 0644 %{SOURCE6} %{buildroot}%{_tmpfilesdir}/unbound.conf
 # Install directories for easier config file drop in
 mkdir -p %{buildroot}%{_sysconfdir}/unbound/{keys.d,conf.d,local.d}
-install -p -m 0644 %{SOURCE11} %{buildroot}%{_sysconfdir}/unbound
+install -p -m 0644 %{SOURCE1} %{buildroot}%{_sysconfdir}/unbound
 # We keep a copy of the root key in old location
 # In case user has changed the configuration and we wouldn't update it there
-install -m 0644 %{SOURCE12} %{buildroot}%{_sharedstatedir}/unbound/root.key
-install -D -p -m 0644 %{SOURCE13} %{buildroot}%{_sysconfdir}/sysconfig/unbound
+install -m 0644 %{SOURCE8} %{buildroot}%{_sharedstatedir}/unbound/root.key
+install -D -p -m 0644 %{SOURCE3} %{buildroot}%{_sysconfdir}/sysconfig/unbound
 
-install -p -m 0644 %{SOURCE14} %{buildroot}%{_unitdir}/unbound-anchor.timer
-install -p -m 0644 %{SOURCE16} %{buildroot}%{_unitdir}/unbound-anchor.service
+install -p -m 0644 %{SOURCE10} %{buildroot}%{_unitdir}/unbound-anchor.timer
+install -p -m 0644 %{SOURCE9} %{buildroot}%{_unitdir}/unbound-anchor.service
 # sysusers.d
-install -Dm0644 %{SOURCE17} %{buildroot}%{_sysusersdir}/unbound.conf
+install -Dm0644 %{SOURCE5} %{buildroot}%{_sysusersdir}/unbound.conf
 
 %if %{with munin}
 # Install munin plugin and its softlinks
-install -D -p -m 0644 %{SOURCE3} %{buildroot}%{_sysconfdir}/munin/plugin-conf.d/unbound
+install -D -p -m 0644 %{SOURCE11} %{buildroot}%{_sysconfdir}/munin/plugin-conf.d/unbound
 install -D -p -m 0755 contrib/unbound_munin_ %{buildroot}%{_datadir}/munin/plugins/unbound
 for plugin in unbound_munin_hits unbound_munin_queue unbound_munin_memory unbound_munin_by_type unbound_munin_by_class unbound_munin_by_opcode unbound_munin_by_rcode unbound_munin_by_flags unbound_munin_histogram; do
     ln -s unbound %{buildroot}%{_datadir}/munin/plugins/$plugin
@@ -211,10 +212,10 @@ install -m 0644 testcode/streamtcp.1 %{buildroot}/%{_mandir}/man1/unbound-stream
 mkdir -p %{buildroot}%{_rundir}/unbound
 
 %pre -n %{name}-libs
-%sysusers_create_package unbound %{SOURCE17}
+%sysusers_create_package unbound %{SOURCE5}
 
 %pre
-%sysusers_create_package unbound %{SOURCE17}
+%sysusers_create_package unbound %{SOURCE5}
 
 %preun
 %systemd_preun unbound.service
@@ -233,6 +234,7 @@ mkdir -p %{buildroot}%{_rundir}/unbound
 %files
 %doc doc/CREDITS doc/FEATURES
 %{_unitdir}/unbound.service
+%{_unitdir}/unbound.service.d/
 %{_unitdir}/unbound-keygen.service
 %attr(0775,unbound,root) %dir %{_rundir}/%{name}
 %attr(0644,root,root) %{_tmpfilesdir}/unbound.conf

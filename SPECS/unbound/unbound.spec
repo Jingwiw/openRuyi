@@ -121,6 +121,17 @@ BuildArch:      noarch
 Plugin for the munin / munin-node monitoring package
 %endif
 
+%if %{with dracut}
+%package        dracut
+Summary:        Unbound resolver tools for dracut images
+Requires:       dracut
+Requires:       %{name} = %{version}-%{release}
+
+%description    dracut
+Include unbound and unbound-checkconf in dracut images.
+The image builder supplies the resolver configuration and starts the resolver.
+%endif
+
 %package        devel
 Summary:        Development package that includes the unbound header files
 Requires:       %{name}-libs = %{version}-%{release}
@@ -163,6 +174,10 @@ Requires:       %{name}-libs = %{version}-%{release}
 Python 3 modules and extensions for unbound
 
 %install -a
+%if %{with dracut}
+install -d %{buildroot}%{_sysconfdir}/dracut.conf.d
+echo 'install_items+=" %{_sbindir}/unbound %{_sbindir}/unbound-checkconf "' > %{buildroot}%{_sysconfdir}/dracut.conf.d/70-unbound.conf
+%endif
 install -d -m 0755 %{buildroot}%{_unitdir} %{buildroot}%{_sysconfdir}/sysconfig
 install -p -m 0644 %{SOURCE2} %{buildroot}%{_unitdir}/unbound.service
 # Install root key
@@ -262,6 +277,11 @@ mkdir -p %{buildroot}%{_rundir}/unbound
 %doc unbound-munin.README
 %config(noreplace) %{_sysconfdir}/munin/plugin-conf.d/unbound
 %{_datadir}/munin/plugins/unbound*
+%endif
+
+%if %{with dracut}
+%files dracut
+%config(noreplace) %{_sysconfdir}/dracut.conf.d/70-unbound.conf
 %endif
 
 %files devel

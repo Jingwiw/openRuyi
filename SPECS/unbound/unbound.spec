@@ -14,13 +14,13 @@
 %bcond dracut 0
 
 Name:           unbound
-Version:        1.25.1
+Version:        1.26.2
 Release:        %autorelease
 Summary:        Validating, recursive, and caching DNS(SEC) resolver
 License:        BSD-3-Clause
 URL:            https://nlnetlabs.nl/projects/unbound
 VCS:            git:https://github.com/NLnetLabs/unbound
-#!RemoteAsset:  sha256:0fe8b6277b0959cfd17562debac0aa5f71e0b02dc4ffa9c60271c583edab586f
+#!RemoteAsset:  sha256:d8ee7aa6bbb3ff1be7d9e57637d0d0ec2f18273a8efff1a0afe2c665858b96f7
 Source0:        https://nlnetlabs.nl/downloads/unbound/unbound-%{version}.tar.gz
 Source2:        unbound.service
 Source3:        unbound.munin
@@ -31,7 +31,7 @@ Source7:        tmpfiles-unbound.conf
 Source8:        example.com.key
 Source9:        example.com.conf
 Source10:       block-example.com.conf
-#!RemoteAsset:  sha256:d4c77eafb8a3bc1d68fb7c171afbd0d2a76870dae81ad18d0c584fa46ecd1eb1
+#!RemoteAsset:  sha256:18ce7215812d1a2cad8d9d4d3d7c26f7235a9b5ec6f0c1e214e15230fd4f9e24
 Source11:       https://data.iana.org/root-anchors/icannbundle.pem
 Source12:       root.anchor
 Source13:       unbound.sysconfig
@@ -41,7 +41,6 @@ Source16:       unbound-anchor.service
 Source17:       unbound.sysusers
 BuildSystem:    autotools
 
-BuildOption(conf):  --disable-rpath
 BuildOption(conf):  --disable-static
 BuildOption(conf):  --with-libevent
 BuildOption(conf):  --with-pthreads
@@ -60,7 +59,8 @@ BuildOption(conf):  --with-rootkey-file=%{_sharedstatedir}/%{name}/root.key
 BuildOption(conf):  --with-pythonmodule
 BuildOption(conf):  --with-pyunbound PYTHON=%{__python3}
 BuildOption(conf):  --enable-systemd
-BuildOption(conf):  --with-libnghttp2
+BuildOption(conf):  --with-libnghttp2=%{_prefix}
+BuildOption(conf):  --with-libexpat=%{_prefix}
 %if %{with dnstap}
 BuildOption(conf):  --enable-dnstap
 %endif
@@ -89,7 +89,6 @@ BuildRequires:  pkgconfig(python3)
 BuildRequires:  pkgconfig(libnghttp2)
 BuildRequires:  pkgconfig(libevent)
 BuildRequires:  pkgconfig(expat)
-BuildRequires:  pkgconfig(libsodium)
 %if %{with redis}
 BuildRequires:  pkgconfig(hiredis)
 %endif
@@ -163,10 +162,6 @@ Requires:       %{name}-libs = %{version}-%{release}
 %description -n python3-unbound
 Python 3 modules and extensions for unbound
 
-%conf -p
-# always regenerate configure
-autoreconf -fiv
-
 %install -a
 install -d -m 0755 %{buildroot}%{_unitdir} %{buildroot}%{_sysconfdir}/sysconfig
 install -p -m 0644 %{SOURCE2} %{buildroot}%{_unitdir}/unbound.service
@@ -208,12 +203,8 @@ done
 install -m 0755 streamtcp %{buildroot}%{_sbindir}/unbound-streamtcp
 # install streamtcp man page
 install -m 0644 testcode/streamtcp.1 %{buildroot}/%{_mandir}/man1/unbound-streamtcp.1
-install -D -m 0644 contrib/libunbound.pc %{buildroot}/%{_libdir}/pkgconfig/libunbound.pc
 
 mkdir -p %{buildroot}%{_rundir}/unbound
-
-# Link unbound-control-setup.8 manpage to unbound-control.8
-echo ".so man8/unbound-control.8" > %{buildroot}/%{_mandir}/man8/unbound-control-setup.8
 
 %pre -n %{name}-libs
 %sysusers_create_package unbound %{SOURCE17}

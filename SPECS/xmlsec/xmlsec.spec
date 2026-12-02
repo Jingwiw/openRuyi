@@ -5,17 +5,19 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           xmlsec
-Version:        1.3.10
+Version:        1.3.13
 Release:        %autorelease
 Summary:        Library providing support for "XML Signature" and "XML Encryption" standards
 License:        MIT
 URL:            https://www.aleksey.com/xmlsec
 VCS:            git:https://github.com/lsh123/xmlsec
-#!RemoteAsset:  sha256:5915590780566dae4b5d13d51a42fc0e34b30b26fda6f2c5f744ec31b363ee1a
+#!RemoteAsset:  sha256:7e500061eed734c55d74c786998e7562e55b1aaa72a2dff8ce3130b4c5b832d5
 Source:         https://github.com/lsh123/xmlsec/releases/download/%{version}/xmlsec1-%{version}.tar.gz
 BuildSystem:    autotools
 
 BuildOption(conf):  --disable-static
+BuildOption(conf):  --disable-pedantic
+BuildOption(conf):  --disable-hardening
 
 BuildRequires:  make
 BuildRequires:  pkgconfig(libxml-2.0) >= 2.9.13
@@ -25,9 +27,6 @@ BuildRequires:  pkgconfig(nss) >= 3.91
 BuildRequires:  pkgconfig(nspr) >= 4.34.1
 BuildRequires:  pkgconfig(gnutls) >= 3.8.3
 BuildRequires:  libtool
-BuildRequires:  autoconf
-BuildRequires:  automake
-BuildRequires:  gettext-devel
 
 %description
 XML Security Library is a C library based on LibXML2 and OpenSSL.
@@ -92,26 +91,19 @@ Requires:       %{name}-nss%{?_isa} = %{version}-%{release}
 %description    nss-devel
 Libraries, includes, etc. for developing XML Security applications with NSS.
 
-%conf -p
-autoreconf -vfi
-
-%install -a
-# move installed docs to include them in -devel package via %%doc magic
-rm -rf __tmp_doc ; mkdir __tmp_doc
-mv %{buildroot}%{_docdir}/xmlsec/* __tmp_doc
-
 # No tests.
 %check
 
 %files
 %license Copyright
-%doc AUTHORS ChangeLog NEWS README.md
+%doc AUTHORS.md ChangeLog NEWS README.md
 %{_bindir}/xmlsec1
 %{_libdir}/libxmlsec1.so.*
 %{_mandir}/man1/xmlsec1.1*
 
 %files devel
-%doc HACKING __tmp_doc/*
+%doc HACKING
+%doc %{_docdir}/xmlsec1
 %{_bindir}/xmlsec1-config
 %dir %{_includedir}/xmlsec1
 %dir %{_includedir}/xmlsec1/xmlsec

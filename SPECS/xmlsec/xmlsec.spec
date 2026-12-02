@@ -69,7 +69,7 @@ for the xmlsec library.
 %package        gnutls-devel
 Summary:        GNUTls crypto plugin for XML Security Library
 Requires:       %{name}-devel%{?_isa} = %{version}-%{release}
-Requires:       %{name}-openssl-devel%{?_isa} = %{version}-%{release}
+Requires:       %{name}-gnutls%{?_isa} = %{version}-%{release}
 Requires:       gnutls-devel%{?_isa} >= 1.0.20
 
 %description    gnutls-devel
@@ -90,9 +90,6 @@ Requires:       %{name}-nss%{?_isa} = %{version}-%{release}
 
 %description    nss-devel
 Libraries, includes, etc. for developing XML Security applications with NSS.
-
-# No tests.
-%check
 
 %files
 %license Copyright

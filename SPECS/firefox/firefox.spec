@@ -29,14 +29,14 @@ URL:            https://www.firefox.com
 VCS:            git:https://github.com/mozilla-firefox/firefox
 #!RemoteAsset:  sha256:6b87d451c34a5d9887ba8943fd422b41178c0ec8e7fe5e06e96a9d7689947967
 Source0:        https://ftp.mozilla.org/pub/firefox/releases/%{version}/source/%{name}-%{version}.source.tar.xz
-Source1:        mozconfig
+Source1:        openruyi-mozconfig
 # https://www.chromium.org/developers/how-tos/api-keys/
 # Note: This key is for openRuyi use ONLY.
 # For your own distribution, please get your own set of keys.
 Source2:        google-api-key
 Source3:        firefox.desktop
 Source4:        firefox.js
-Source5:        distribution.ini.in
+Source5:        openruyi-distribution.ini
 Source6:        firefox.xml
 Source7:        run-wayland-compositor.sh
 
@@ -221,11 +221,7 @@ done
 mkdir -p %{buildroot}%{_libdir}/firefox/browser/defaults/preferences
 cp %{SOURCE4} %{buildroot}%{_libdir}/firefox/browser/defaults/preferences
 
-# Add distribution.ini
-mkdir -p %{buildroot}%{_libdir}/firefox/distribution
-sed -e "s/__NAME__/%(source /etc/os-release; echo ${NAME})/" \
-    -e "s/__ID__/%(source /etc/os-release; echo ${ID})/" \
-    %{SOURCE5} > %{buildroot}%{_libdir}/firefox/distribution/distribution.ini
+install -Dpm0644 %{SOURCE5} %{buildroot}%{_libdir}/firefox/distribution/distribution.ini
 
 # Install appdata
 # https://bugzilla.mozilla.org/show_bug.cgi?id=1071061
@@ -242,9 +238,8 @@ install -Dpm0644 LICENSE %{buildroot}%{_libdir}/firefox
 mkdir -p %{buildroot}%{_datadir}/mozilla/extensions/\{ec8030f7-c20a-464f-9b0e-13a3a9e97384\}
 mkdir -p %{buildroot}%{_libdir}/mozilla/extensions/\{ec8030f7-c20a-464f-9b0e-13a3a9e97384\}
 
-# Use the system hunspell dictionaries
+# Use system dictionaries instead of the bundled dictionary.
 rm -rf %{buildroot}%{_libdir}/firefox/dictionaries
-ln -s %{_datadir}/hunspell %{buildroot}%{_libdir}/firefox/dictionaries
 
 # Delete unwanted files
 rm -f %{buildroot}%{_libdir}/firefox/update-settings.ini
@@ -279,7 +274,6 @@ fi
 %{_libdir}/firefox/crashhelper
 %{_libdir}/firefox/defaults/pref/channel-prefs.js
 %{_libdir}/firefox/dependentlibs.list
-%{_libdir}/firefox/dictionaries
 %dir %{_libdir}/firefox/distribution
 %dir %{_libdir}/firefox/distribution/extensions
 %{_libdir}/firefox/distribution/distribution.ini

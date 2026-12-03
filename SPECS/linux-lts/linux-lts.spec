@@ -22,20 +22,15 @@
 %global config_version 0
 
 Name:           linux-lts
-Version:        6.18.54
+Version:        6.18.65
 Release:        %{patchset_release}.%{config_version}_%autorelease
 Summary:        The Linux lts Kernel
 License:        GPL-2.0-only
 URL:            https://www.kernel.org/
-#!RemoteAsset:  sha256:9df30b02dd8102bbd0be52556288ef6889ddbe7f1ddb96fbf847d0becf3eacac
+#!RemoteAsset:  sha256:c92606f956f09dc50b5a0e2af9e86763fce27ada1647de97f8d1ac8cfc95801d
 Source0:        https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-%{version}.tar.xz
-#!RemoteAsset:  sha256:ee949140d29f4f4473e72216b2aa1f03bcde666a873fae17813cb74fa2498227
-Source1:        https://github.com/openRuyi-Project/kernel-team-tools/releases/download/v%{version}-%{patchset_release}.%{config_version}/%{name}-v%{version}-%{patchset_release}.tar.gz
-%if "%{?openruyi_riscv_arch}" == "-march=rva20u64"
-    %global arch_suffix -rva20
-%else
-    %global arch_suffix %{nil}
-%endif
+#!RemoteAsset:  sha256:b96362b22930c854ae07c56d72efb91fb32d42b7f2d234cc2742f49d1d902070
+Source1:        https://github.com/openRuyi-Project/kernel-team-tools/releases/download/v%{version}-%{patchset_release}.%{config_version}/linux-lts-v%{version}-%{patchset_release}.tar.gz
 BuildSystem:    linux
 
 # Extracted within %%prep
@@ -43,6 +38,12 @@ BuildOption(conf):  %{_sourcedir}/defconfig
 
 BuildRequires:  openruyi-linux-build
 %linux_package_dependencies
+
+%if %{with rust}
+BuildRequires:  bindgen
+BuildRequires:  cargo
+BuildRequires:  rust
+%endif
 
 %description
 This is the meta package that handles standard %{name} kernel installation.

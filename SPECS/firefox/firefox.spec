@@ -5,23 +5,31 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-# TODO: Maybe we need to remove this for licensing reasons
-%bcond fdk_aac 0
+%global toolchain clang
+# https://product-details.mozilla.org/1.0/firefox_history_stability_releases.json
+%global release_date 2026-12-02
 
 # TODO: Official branding is tricky
 # https://www.mozilla.org/en-US/foundation/trademarks/policy/
 %bcond official_branding 0
 
+%ifarch x86_64
+%bcond pgo 1
+%else
+%bcond pgo 0
+%endif
+
 Name:           firefox
-Version:        159.0
+Version:        161.0.1
 Release:        %autorelease
 Summary:        Free web browser backed by Mozilla
 License:        MPL-2.0
 URL:            https://www.firefox.com
 # https://bugzilla.mozilla.org/show_bug.cgi?id=1863519
 VCS:            git:https://github.com/mozilla-firefox/firefox
-#!RemoteAsset:  sha256:3d98df785894057fce60603e845828e758a5411ad79aaaaff2b8230597f500d9
+#!RemoteAsset:  sha256:6b87d451c34a5d9887ba8943fd422b41178c0ec8e7fe5e06e96a9d7689947967
 Source0:        https://ftp.mozilla.org/pub/firefox/releases/%{version}/source/%{name}-%{version}.source.tar.xz
+Source1:        mozconfig
 # https://www.chromium.org/developers/how-tos/api-keys/
 # Note: This key is for openRuyi use ONLY.
 # For your own distribution, please get your own set of keys.
@@ -34,41 +42,50 @@ Source7:        run-wayland-compositor.sh
 
 # What if firefox add another language? We should start at 200 - 251
 # Language packs: zh-CN, zh-TW, en-GB, en-US, fr. Open an issue to request another locale.
-#!RemoteAsset:  sha256:ecf4f140533901c82e284f88c72ae51f2d15b8e19a06e7adfa31f732e13c1f23
+#!RemoteAsset:  sha256:9adf22fb7f5fa35ca57254d4f765c91adfef9dfaf1386d6983d81799cf67720e
 Source200:      https://ftp.mozilla.org/pub/firefox/releases/%{version}/linux-x86_64/xpi/en-GB.xpi
-#!RemoteAsset:  sha256:a0de8f28794fbaf6423f9036ced22f932479249f7f44da767dd6e4c5fd1b395e
+#!RemoteAsset:  sha256:62bcd979a95eb75fb974766d3231236799af4d96f2d2263955d9594c419645d3
 Source201:      https://ftp.mozilla.org/pub/firefox/releases/%{version}/linux-x86_64/xpi/en-US.xpi
-#!RemoteAsset:  sha256:e28de6d23ffe775957b15dd11539de21ca5e204a13e3abf68c96377c91d61115
+#!RemoteAsset:  sha256:1362f05b8d5104e0792cd9002b54a3368ef741413e3b694ea671f5b721e78e25
 Source202:      https://ftp.mozilla.org/pub/firefox/releases/%{version}/linux-x86_64/xpi/fr.xpi
-#!RemoteAsset:  sha256:9f7280e52ce27330a407979be5afbdcff2b56e04a26b0bcc811ec4df2c90de88
+#!RemoteAsset:  sha256:581f6698b48be60c7077d087937798112a9cb7abcf7d1b4aa63627ec10ff1a6d
 Source203:      https://ftp.mozilla.org/pub/firefox/releases/%{version}/linux-x86_64/xpi/zh-CN.xpi
-#!RemoteAsset:  sha256:172d8b64dadffd4b88c1096c090605f1ad288b70d29c3df5d751dfd26ef070d7
+#!RemoteAsset:  sha256:bdec4288692ce97954ee59f4e69e3ecebbd866f6abec1d7856265bed3ed93774
 Source204:      https://ftp.mozilla.org/pub/firefox/releases/%{version}/linux-x86_64/xpi/zh-TW.xpi
 
 BuildRequires:  appstream-glib
 BuildRequires:  autoconf
-BuildRequires:  cargo
-BuildRequires:  cbindgen
-BuildRequires:  clang
-BuildRequires:  clang-devel
+BuildRequires:  cargo >= 1.95.0
+BuildRequires:  cbindgen >= 0.29.4
+BuildRequires:  clang >= 19.0
+BuildRequires:  clang-devel >= 5.0
 BuildRequires:  cmake(LLVM)
 BuildRequires:  compiler-rt
 BuildRequires:  lld
 BuildRequires:  llvm
 BuildRequires:  llvm-devel
-BuildRequires:  make
-BuildRequires:  nasm
-BuildRequires:  nodejs
+BuildRequires:  make >= 3.81
+%ifarch x86_64
+BuildRequires:  nasm >= 2.10
+%endif
+BuildRequires:  nodejs >= 12.22.12
 BuildRequires:  pciutils
 BuildRequires:  perl-devel
 BuildRequires:  pkgconfig(alsa)
-BuildRequires:  pkgconfig(aom)
+BuildRequires:  pkgconfig(aom) >= 3.0.0
 BuildRequires:  pkgconfig(bzip2)
+BuildRequires:  pkgconfig(dav1d) >= 1.2.1
+BuildRequires:  pkgconfig(dbus-1) >= 0.60
 BuildRequires:  pkgconfig(dbus-glib-1)
 BuildRequires:  pkgconfig(dri)
-BuildRequires:  pkgconfig(freetype2)
+BuildRequires:  pkgconfig(fontconfig) >= 2.7.0
+BuildRequires:  pkgconfig(freetype2) >= 9.10.3
 BuildRequires:  pkgconfig(gbm)
-BuildRequires:  pkgconfig(gtk+-3.0)
+BuildRequires:  pkgconfig(glib-2.0) >= 2.42
+BuildRequires:  pkgconfig(gtk+-3.0) >= 3.14.0
+BuildRequires:  pkgconfig(gtk+-wayland-3.0) >= 3.14
+BuildRequires:  pkgconfig(icu-i18n) >= 78.1
+BuildRequires:  pkgconfig(icu-uc)
 BuildRequires:  pkgconfig(krb5)
 BuildRequires:  pkgconfig(libcurl)
 BuildRequires:  pkgconfig(libdrm)
@@ -79,27 +96,32 @@ BuildRequires:  pkgconfig(libnotify)
 BuildRequires:  pkgconfig(libpipewire-0.3)
 BuildRequires:  pkgconfig(libproxy-1.0)
 BuildRequires:  pkgconfig(libpulse)
-BuildRequires:  pkgconfig(libwebp)
-BuildRequires:  pkgconfig(nspr)
-BuildRequires:  pkgconfig(nss)
-BuildRequires:  pkgconfig(pango)
-BuildRequires:  pkgconfig(pixman-1)
-BuildRequires:  pkgconfig(vpx)
+BuildRequires:  pkgconfig(libwebp) >= 1.0.2
+BuildRequires:  pkgconfig(libwebpdemux) >= 1.0.2
+BuildRequires:  pkgconfig(nspr) >= 4.32
+BuildRequires:  pkgconfig(nss) >= 3.133
+BuildRequires:  pkgconfig(pango) >= 1.22.0
+BuildRequires:  pkgconfig(pixman-1) >= 0.40.0
+BuildRequires:  pkgconfig(python3) >= 3.10
+BuildRequires:  pkgconfig(vpx) >= 1.10.0
+BuildRequires:  pkgconfig(xkbcommon) >= 0.4.1
 # We can't remove this because of desktop_capture_gn:
 #    modules/desktop_capture/linux/x11/screen_capturer_x11.h
 # This header will include <X11/extensions/Xdamage.h>
 BuildRequires:  pkgconfig(xdamage)
 BuildRequires:  pkgconfig(xrender)
 BuildRequires:  pkgconfig(xt)
-BuildRequires:  pkgconfig(zlib)
-BuildRequires:  rust
+BuildRequires:  pkgconfig(zlib) >= 1.2.3
+BuildRequires:  rust >= 1.95.0
 BuildRequires:  unzip
 BuildRequires:  zip
+%if %{with pgo}
 # For PGO desktop
 #BuildRequires:  kscreenlocker
 BuildRequires:  kf6-kconfig
 BuildRequires:  kf6-kwallet
 BuildRequires:  kwin
+%endif
 BuildRequires:  desktop-file-utils
 
 Requires:       ffmpeg
@@ -124,106 +146,30 @@ customization.
 %autosetup -p1 -n %{name}-%{version}
 
 %conf
-# Configure build file for openRuyi (Globally)
-cat > .mozconfig <<EOF
-# Release & Branding
-mk_add_options BUILD_OFFICIAL=1
-mk_add_options MOZILLA_OFFICIAL=1
-ac_add_options --enable-update-channel=release
-
-# Install directories
+cp %{SOURCE1} .mozconfig
+cat >> .mozconfig <<EOF
 mk_add_options MOZ_OBJDIR=${PWD@Q}/obj
 ac_add_options --prefix=%{_prefix}
 ac_add_options --libdir=%{_libdir}
 ac_add_options --includedir=%{_includedir}
-
-# Updater
-ac_add_options --disable-updater
-# Addon sideload
-ac_add_options --allow-addon-sideload
-ac_add_options --with-unsigned-addon-scopes=app,system
-
-# Debug Symbols
-# Normally we disable debug build because of the build time... - 251
-ac_add_options --disable-debug
-# But we need debug symbols
-ac_add_options --enable-debug-symbols
-# Let rpm do it's job - 251
-ac_add_options --disable-strip
-ac_add_options --disable-install-strip
-
-# Optimization related
-ac_add_options --enable-optimize
-ac_add_options --enable-hardening
-ac_add_options --enable-rust-simd
-# Build
-ac_add_options --enable-linker=lld
-
-# Use system libraries
-ac_add_options --with-system-gbm
-ac_add_options --with-system-jpeg
-ac_add_options --with-system-libdrm
-ac_add_options --with-system-libevent
-ac_add_options --with-system-libvpx
-ac_add_options --with-system-nspr
-ac_add_options --with-system-nss
-ac_add_options --with-system-pipewire
-ac_add_options --with-system-webp
-ac_add_options --with-system-zlib
-ac_add_options --enable-system-ffi
-ac_add_options --enable-system-pixman
-
-# Multimedia & network related
-ac_add_options --enable-pulseaudio
-ac_add_options --enable-libproxy
-
-# We use wayland
-ac_add_options --enable-default-toolkit=cairo-gtk3-wayland
-
-# sandbox libraries
-ac_add_options --without-wasm-sandboxed-libraries
-
-# Google Services
 # Not free anymore... - 251
 #ac_add_options --with-google-location-service-api-keyfile=%{SOURCE2}
 ac_add_options --with-google-safebrowsing-api-keyfile=%{SOURCE2}
-
-# Firefox crash reporter
-ac_add_options --enable-crashreporter
-# Misc
-ac_add_options --disable-bootstrap
-ac_add_options --disable-tests
-# Enable SpiderMonkey JS shell
-ac_add_options --enable-js-shell
+ac_add_options --with-libclang-path=$(llvm-config --libdir)
+%if %{with official_branding}
+ac_add_options --enable-official-branding
+%endif
+%if %{with pgo}
+ac_add_options MOZ_PGO=1
+%endif
 EOF
 
-# Some optimization related - 251
-echo "ac_add_options --enable-lto" >> .mozconfig
-
-%if %{with official_branding}
-echo "ac_add_options --enable-official-branding" >> .mozconfig
-%endif
-
-# Some libraries we don't have but i think we should? - 251
-%if %{with fdk_aac}
-echo "ac_add_options --with-system-fdk-aac" >> .mozconfig
-%endif
-
 %build
-echo "export CFLAGS=\"%{optflags}\""   >> .mozconfig
-echo "export CXXFLAGS=\"%{optflags}\"" >> .mozconfig
-echo "export LDFLAGS=\"%{build_ldflags}\"" >> .mozconfig
-echo "export LLVM_PROFDATA=\"llvm-profdata\"" >> .mozconfig
-echo "export AR=\"llvm-ar\"" >> .mozconfig
-echo "export NM=\"llvm-nm\"" >> .mozconfig
-echo "export RANLIB=\"llvm-ranlib\"" >> .mozconfig
-# Fix: Could not find libclang to generate rust bindings for C/C++
-echo "ac_add_options --with-libclang-path=`llvm-config --libdir`" >> .mozconfig
-
+%set_build_flags
+export RANLIB=llvm-ranlib
+export MACH_BUILD_PYTHON_NATIVE_PACKAGE_SOURCE=none
 # https://firefox-source-docs.mozilla.org/build/buildsystem/pgo.html
-%ifarch x86_64
-echo "ac_add_options MOZ_PGO=1" >> .mozconfig
-
+%if %{with pgo}
 cp %{SOURCE7} .
 . ./run-wayland-compositor.sh
 %endif
@@ -274,7 +220,7 @@ sed -e "s/__NAME__/%(source /etc/os-release; echo ${NAME})/" \
 # We modify the upstream one here
 mkdir -p %{buildroot}%{_datadir}/metainfo
 sed -e "s/__VERSION__/%{version}/" \
-    -e "s/__DATE__/$(date '+%F')/" \
+    -e "s/__DATE__/%{release_date}/" \
     %{SOURCE6} > %{buildroot}%{_datadir}/metainfo/firefox.appdata.xml
 
 # Install license file

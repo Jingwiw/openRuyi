@@ -103,6 +103,7 @@ BuildRequires:  pkgconfig(nss) >= 3.133
 BuildRequires:  pkgconfig(pango) >= 1.22.0
 BuildRequires:  pkgconfig(pixman-1) >= 0.40.0
 BuildRequires:  pkgconfig(python3) >= 3.10
+BuildRequires:  pkgconfig(readline)
 BuildRequires:  pkgconfig(vpx) >= 1.10.0
 BuildRequires:  pkgconfig(xkbcommon) >= 0.4.1
 # We can't remove this because of desktop_capture_gn:
@@ -142,6 +143,12 @@ Mozilla Firefox is a free, open-source web browser developed by
 the Mozilla Foundation, focused on user privacy, speed, and
 customization.
 
+%package        jsshell
+Summary:        SpiderMonkey JavaScript shell
+
+%description    jsshell
+Run JavaScript programs with the SpiderMonkey engine used by Firefox.
+
 %prep
 %autosetup -p1 -n %{name}-%{version}
 
@@ -178,6 +185,9 @@ cp %{SOURCE7} .
 
 %install
 DESTDIR=%{buildroot} make -C obj install
+
+unzip -p obj/dist/jsshell-*.zip js > %{buildroot}%{_bindir}/firefox-js
+chmod 0755 %{buildroot}%{_bindir}/firefox-js
 
 install -Dm0644 %{SOURCE3} %{buildroot}%{_datadir}/applications/firefox.desktop
 
@@ -282,6 +292,10 @@ fi
 %{_datadir}/icons/hicolor/32x32/apps/firefox.png
 %{_datadir}/icons/hicolor/48x48/apps/firefox.png
 %{_datadir}/metainfo/firefox.appdata.xml
+
+%files jsshell
+%license LICENSE
+%{_bindir}/firefox-js
 
 %changelog
 %autochangelog

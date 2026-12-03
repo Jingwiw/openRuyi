@@ -128,6 +128,8 @@ BuildRequires:  desktop-file-utils
 Requires:       ffmpeg
 
 %patchlist
+# https://bugzilla.mozilla.org/show_bug.cgi?id=2091045
+1000-riscv64-fix-halfword-atomics-without-zbb.patch
 # https://bugzilla.mozilla.org/show_bug.cgi?id=1865601
 2000-riscv64-enable-gles-rendering.patch
 2001-blindly-set-rust-rva23-target-when-needed.patch
@@ -248,8 +250,14 @@ ln -s %{_datadir}/hunspell %{buildroot}%{_libdir}/firefox/dictionaries
 rm -f %{buildroot}%{_libdir}/firefox/update-settings.ini
 rm -f %{buildroot}%{_libdir}/firefox/removed-files
 
-# There's no reason for any check, we already using PGO.
 %check
+# Rely on PGO to exercise Firefox; test patched behavior separately.
+%ifarch riscv64
+# Patch 1000: JS and Wasm halfword atomics without Zbb.
+%{__python3} js/src/jit-test/jit_test.py -j 1 --no-progress \
+    %{buildroot}%{_bindir}/firefox-js \
+    atomics/bug1983499.js wasm/atomic.js
+%endif
 
 %preun
 # is it a final removal?

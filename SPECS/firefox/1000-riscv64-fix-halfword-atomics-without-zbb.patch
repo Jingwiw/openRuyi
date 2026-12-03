@@ -1,0 +1,77 @@
+From a56eb0b68359fe20aaee49125b669876f32072b9 Mon Sep 17 00:00:00 2001
+From: Andrew Gaul <andrew@gaul.org>
+Date: Wed, 11 Nov 2026 13:08:51 +0000
+Subject: [PATCH] Bug 2091045 - [riscv64] Shift the operand of halfword atomics
+ when Zbb is unavailable. r=csmantle
+
+Without Zbb, AtomicShiftToOffset shifted the uninitialized destination register
+instead of the operand, so halfword read-modify-write and compare-exchange
+operations used garbage. The simulator enables Zbb by default, so no test ran
+this path. Accept --riscv-ext on every platform, as --arm-hwcap is, so that
+jit-tests can add a variant that only runs on riscv64.
+
+Differential Revision: https://phabricator.services.mozilla.com/D341006
+---
+ js/src/jit-test/tests/atomics/bug1983499.js   | 2 ++
+ js/src/jit-test/tests/wasm/atomic.js          | 2 +-
+ js/src/jit/riscv64/MacroAssembler-riscv64.cpp | 2 +-
+ js/src/shell/js.cpp                           | 8 +++++---
+ 4 files changed, 9 insertions(+), 5 deletions(-)
+
+diff --git a/js/src/jit-test/tests/atomics/bug1983499.js b/js/src/jit-test/tests/atomics/bug1983499.js
+index b99fcb83a9b0f..abb0d00e4ac70 100644
+--- a/js/src/jit-test/tests/atomics/bug1983499.js
++++ b/js/src/jit-test/tests/atomics/bug1983499.js
+@@ -1,3 +1,5 @@
++// |jit-test| test-also=--riscv-ext=rv64g --ion-eager --ion-offthread-compile=off; skip-variant-if: --riscv-ext=rv64g, !getBuildConfiguration("riscv64")
++
+ function test() {
+   var i8 = new Int8Array(4);
+   var i16 = new Int16Array(i8.buffer, 0, 2);
+diff --git a/js/src/jit-test/tests/wasm/atomic.js b/js/src/jit-test/tests/wasm/atomic.js
+index 6be16174cde20..421c61c329029 100644
+--- a/js/src/jit-test/tests/wasm/atomic.js
++++ b/js/src/jit-test/tests/wasm/atomic.js
+@@ -1,4 +1,4 @@
+-// |jit-test| skip-if: !wasmThreadsEnabled(); test-also=--setpref=wasm_baseline_debug=true; skip-variant-if: --setpref=wasm_baseline_debug=true, wasmCompileMode() == "ion"
++// |jit-test| skip-if: !wasmThreadsEnabled(); test-also=--setpref=wasm_baseline_debug=true; skip-variant-if: --setpref=wasm_baseline_debug=true, wasmCompileMode() == "ion"; test-also=--riscv-ext=rv64g; skip-variant-if: --riscv-ext=rv64g, !getBuildConfiguration("riscv64")
+ 
+ const oob = /index out of bounds/;
+ const unaligned = /unaligned memory access/;
+diff --git a/js/src/jit/riscv64/MacroAssembler-riscv64.cpp b/js/src/jit/riscv64/MacroAssembler-riscv64.cpp
+index 8ab00652c9e3d..ed96b180bb160 100644
+--- a/js/src/jit/riscv64/MacroAssembler-riscv64.cpp
++++ b/js/src/jit/riscv64/MacroAssembler-riscv64.cpp
+@@ -2938,7 +2938,7 @@ static void AtomicShiftToOffset(MacroAssembler& masm, unsigned nbytes,
+     } else {
+       // No single instruction available to zero other bits in the input
+       // registers. Fallback to first shift and then mask.
+-      (masm.sllw(std::get<1>(registers), std::get<1>(registers), offsetTemp),
++      (masm.sllw(std::get<1>(registers), std::get<0>(registers), offsetTemp),
+        ...);
+       (masm.and_(std::get<1>(registers), std::get<1>(registers), maskTemp),
+        ...);
+diff --git a/js/src/shell/js.cpp b/js/src/shell/js.cpp
+index 9da844ab72194..41a65ba674ece 100644
+--- a/js/src/shell/js.cpp
++++ b/js/src/shell/js.cpp
+@@ -13615,14 +13615,16 @@ bool InitOptionParser(OptionParser& op) {
+                        "NUMBER of instructions.",
+                        -1) ||
+ #endif
+-#ifdef JS_CODEGEN_RISCV64
+-      !op.addBoolOption('\0', "riscv-debug",
+-                        "Print riscv debugging messages.") ||
++      // Like arm-hwcap, accepted by every shell so that jit-test variants can
++      // pass it; only riscv64 builds read it.
+       !op.addStringOption(
+           '\0', "riscv-ext", "[features]",
+           "Specify RISCV code generation features. Starts with ISA (\"rv64g\") "
+           "or profile (\"rva20u64\", \"rva22u64\", \"rva23u64\"), followed by "
+           "extensions separated with '_'.") ||
++#ifdef JS_CODEGEN_RISCV64
++      !op.addBoolOption('\0', "riscv-debug",
++                        "Print riscv debugging messages.") ||
+ #endif
+ #ifdef JS_SIMULATOR_RISCV64
+       !op.addBoolOption('\0', "riscv-sim-trace",

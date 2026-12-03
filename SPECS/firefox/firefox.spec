@@ -38,7 +38,6 @@ Source3:        firefox.desktop
 Source4:        firefox.js
 Source5:        openruyi-distribution.ini
 Source6:        firefox.xml
-Source7:        run-wayland-compositor.sh
 
 # What if firefox add another language? We should start at 200 - 251
 # Language packs: zh-CN, zh-TW, en-GB, en-US, fr. Open an issue to request another locale.
@@ -117,10 +116,7 @@ BuildRequires:  rust >= 1.95.0
 BuildRequires:  unzip
 BuildRequires:  zip
 %if %{with pgo}
-# For PGO desktop
-#BuildRequires:  kscreenlocker
-BuildRequires:  kf6-kconfig
-BuildRequires:  kf6-kwallet
+BuildRequires:  dbus-tools
 BuildRequires:  kwin
 %endif
 BuildRequires:  desktop-file-utils
@@ -179,11 +175,15 @@ export RANLIB=llvm-ranlib
 export MACH_BUILD_PYTHON_NATIVE_PACKAGE_SOURCE=none
 # https://firefox-source-docs.mozilla.org/build/buildsystem/pgo.html
 %if %{with pgo}
-cp %{SOURCE7} .
-. ./run-wayland-compositor.sh
-%endif
-
+XDG_RUNTIME_DIR=$(mktemp -d)
+export XDG_RUNTIME_DIR
+trap 'rm -rf -- "$XDG_RUNTIME_DIR"' EXIT
+dbus-run-session -- kwin_wayland --virtual \
+    --width 1920 --height 1080 --no-lockscreen \
+    --exit-with-session './mach build -v'
+%else
 ./mach build -v
+%endif
 
 %install
 DESTDIR=%{buildroot} make -C obj install

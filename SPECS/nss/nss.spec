@@ -6,22 +6,18 @@
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
-%define major_version 3
-%define minor_version 131
-%define patch_version 1
-
 # Check https://searchfox.org/nss/source/automation/release/nspr-version.txt
-%define nspr_version 4.39
+%define nspr_version 4.41
 
 Name:           nss
-Version:        %{major_version}.%{minor_version}.%{patch_version}
+Version:        3.134
 Release:        %autorelease
 Summary:        Network Security Services
 License:        MPL-2.0
 URL:            https://developer.mozilla.org/en-US/docs/Mozilla/Projects/NSS
 VCS:            hg:https://hg.mozilla.org/projects/nss
-#!RemoteAsset:  sha256:ca0005bc77e9255d9942103e6f9756cfe311a3df72afa99860709e386eb3c167
-Source:         https://ftp.mozilla.org/pub/security/nss/releases/NSS_%{major_version}_%{minor_version}_RTM/src/nss-%{major_version}.%{minor_version}.tar.gz
+#!RemoteAsset:  sha256:bb3b300b457f44da9a9486917c3b33bbc5935ae3cdf60aa759a6880889439c50
+Source:         https://ftp.mozilla.org/pub/security/nss/releases/NSS_%{gsub %{version} [.] _}_RTM/src/nss-%{version}.tar.gz
 BuildSystem:    autotools
 
 # We don't have network in our build environment
@@ -76,6 +72,14 @@ cp -aL dist/public/nss/*.h %{buildroot}%{_includedir}/nss3/
 find nss/lib -name "*.so" -path "*${TARGET_DIR}*" ! -name "libnspr*" ! -name "libplc*" ! -name "libplds*" -exec sh -c 'cp -L "$1" %{buildroot}%{_libdir}/' _ {} \;
 find nss/lib -name "*.chk" -path "*${TARGET_DIR}*" -exec sh -c 'cp -L "$1" %{buildroot}%{_libdir}/' _ {} \;
 
+sed -e 's|%%prefix%%|%{_prefix}|g' \
+    -e 's|%%exec_prefix%%|%{_exec_prefix}|g' \
+    -e 's|%%libdir%%|%{_libdir}|g' \
+    -e 's|%%includedir%%|%{_includedir}/nss3|g' \
+    -e 's|%%NSPR_VERSION%%|%{nspr_version}|g' \
+    -e 's|%%NSS_VERSION%%|%{version}|g' \
+    nss/pkg/pkg-config/nss.pc.in > %{buildroot}%{_libdir}/pkgconfig/nss.pc
+
 cd %{buildroot}%{_libdir}
 ln -snf libnss3.so libnss3.so.3
 ln -snf libnssutil3.so libnssutil3.so.3
@@ -84,9 +88,6 @@ ln -snf libssl3.so libssl3.so.3
 ln -snf libsoftokn3.so libsoftokn3.so.3
 
 rm -f %{buildroot}%{_bindir}/{gtests,nss-gtest-all}
-
-# need create pc
-install -d -m 755 %{buildroot}%{_libdir}/pkgconfig
 
 cat > %{buildroot}%{_libdir}/pkgconfig/nss-util.pc << EOF
 prefix=%{_prefix}
@@ -99,20 +100,6 @@ Description: Network Security Services Utility Library
 Version: %{version}
 Requires: nspr >= %{nspr_version}
 Libs: -L\${libdir} -lnssutil3
-Cflags: -I\${includedir}
-EOF
-
-cat > %{buildroot}%{_libdir}/pkgconfig/nss.pc << EOF
-prefix=%{_prefix}
-exec_prefix=%{_exec_prefix}
-libdir=%{_libdir}
-includedir=%{_includedir}/nss3
-
-Name: NSS
-Description: Network Security Services
-Version: %{version}
-Requires: nspr >= %{nspr_version}, nss-util
-Libs: -L\${libdir} -lssl3 -lsmime3 -lnss3
 Cflags: -I\${includedir}
 EOF
 

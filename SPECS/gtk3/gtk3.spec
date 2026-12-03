@@ -23,7 +23,7 @@ BuildSystem:    meson
 
 BuildOption(conf):  -Dbuiltin_immodules=wayland,waylandgtk
 BuildOption(conf):  -Dxinerama=yes
-BuildOption(conf):  -Dprint_backends=file,lpr
+BuildOption(conf):  -Dprint_backends=cups,file
 BuildOption(conf):  -Dbroadway_backend=false
 BuildOption(conf):  -Dcolord=yes
 BuildOption(conf):  -Dtracker3=true
@@ -64,7 +64,7 @@ BuildRequires:  pkgconfig(atk) >= 2.35.1
 BuildRequires:  pkgconfig(atk-bridge-2.0)
 BuildRequires:  pkgconfig(epoxy) >= 1.4
 BuildRequires:  pkgconfig(xkbcommon)
-BuildRequires:  cups-devel
+BuildRequires:  pkgconfig(cups)
 BuildRequires:  pkgconfig(x11)
 BuildRequires:  pkgconfig(xi)
 BuildRequires:  pkgconfig(xrandr) >= 1.5.0

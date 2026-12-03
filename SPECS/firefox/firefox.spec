@@ -254,15 +254,6 @@ rm -f %{buildroot}%{_libdir}/firefox/removed-files
     atomics/bug1983499.js wasm/atomic.js
 %endif
 
-%preun
-# is it a final removal?
-if [ $1 -eq 0 ]; then
-    rm -rf %{_libdir}/firefox/components
-    rm -rf %{_libdir}/firefox/extensions
-    rm -rf %{_libdir}/firefox/plugins
-    rm -rf %{_libdir}/firefox/langpacks
-fi
-
 %files -f %{name}.lang
 %license %{_libdir}/firefox/LICENSE
 %dir %{_datadir}/mozilla/extensions/*

@@ -125,6 +125,7 @@ BuildRequires:  desktop-file-utils
 
 Requires:       ffmpeg
 Requires:       nss%{?_isa} >= 3.134
+Recommends:     pciutils%{?_isa}
 
 %patchlist
 # Fix Wayland-only builds (Firefox 163); https://bugzilla.mozilla.org/show_bug.cgi?id=2097552

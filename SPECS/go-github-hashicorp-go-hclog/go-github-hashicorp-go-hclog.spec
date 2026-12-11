@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        A common logging package for HashiCorp tools
 License:        MIT
 URL:            https://github.com/hashicorp/go-hclog
-#!RemoteAsset
+#!RemoteAsset:  sha256:a59b23fd3d59a0904dc690c39a07081066a8faddbf64b9a3ad53715c1c1989b6
 Source0:        https://github.com/hashicorp/go-hclog/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -24,8 +24,6 @@ BuildRequires:  go(github.com/fatih/color)
 BuildRequires:  go(github.com/mattn/go-isatty)
 BuildRequires:  go(github.com/stretchr/testify)
 BuildRequires:  go(golang.org/x/tools)
-
-Provides:       go(github.com/hashicorp/go-hclog) = %{version}
 
 Requires:       go(github.com/fatih/color)
 Requires:       go(github.com/mattn/go-isatty)
@@ -49,4 +47,4 @@ as JSON output mode for production.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

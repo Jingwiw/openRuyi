@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Pretty printing for Go values
 License:        MIT
 URL:            https://github.com/kr/pretty
-#!RemoteAsset
+#!RemoteAsset:  sha256:e6fa7db2708320e66a1645bf6b234e524e73f4163ca0519b8608616e48f5d206
 Source0:        https://github.com/kr/pretty/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -24,8 +24,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/kr/text)
 BuildRequires:  go(github.com/rogpeppe/go-internal)
-
-Provides:       go(github.com/kr/pretty) = %{version}
 
 Requires:       go(github.com/kr/text)
 Requires:       go(github.com/rogpeppe/go-internal)
@@ -41,4 +39,4 @@ long output lines in the terminal.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

@@ -29,8 +29,7 @@ BuildRequires:  go(github.com/mattn/go-runewidth)
 BuildRequires:  go(golang.org/x/sys)
 BuildRequires:  go(golang.org/x/term)
 BuildRequires:  go(golang.org/x/text)
-
-Provides:       go(github.com/gdamore/tcell/v2) = %{version}
+BuildRequires:  go(github.com/rivo/uniseg)
 
 Requires:       go(github.com/gdamore/encoding)
 Requires:       go(github.com/lucasb-eyer/go-colorful)

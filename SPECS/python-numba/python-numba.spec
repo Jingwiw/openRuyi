@@ -1,19 +1,22 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 # SPDX-FileContributor: zhangjinqiang <jinqiang.oerv@isrc.iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %global srcname numba
 
 Name:           python-%{srcname}
-Version:        0.66.0
+# See min_llvmlite_version & max_llvmlite_version in numba/setup.py
+# for the version of python-llvmlite that is compatible with - 251
+Version:        0.68.1
 Release:        %autorelease
 Summary:        NumPy-aware dynamic Python compiler using LLVM
 License:        BSD-2-Clause
 URL:            https://numba.pydata.org/
 VCS:            git:https://github.com/numba/numba.git
-#!RemoteAsset:  sha256:b900e63a0e26c05ea9a6d5a3a5a0a177cb64c5011887bf43edb8c3ed2c38d363
+#!RemoteAsset:  sha256:9de461812470173a14eeb7e0bbd27c897dffe835402a33861166842fc5f6ea57
 Source0:        https://files.pythonhosted.org/packages/source/n/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildSystem:    pyproject
 
@@ -28,6 +31,8 @@ BuildOption(check):  -e 'numba.tests.pycc_distutils_usecase.setup_setuptools'
 # No module named 'nested'
 BuildOption(check):  -e 'numba.tests.pycc_distutils_usecase.setup_distutils_nested'
 BuildOption(check):  -e 'numba.tests.pycc_distutils_usecase.setup_setuptools_nested'
+# ipykernel >= 7 no longer ships ipykernel.tests.
+BuildOption(check):  -e 'numba.testing.notebook'
 
 BuildRequires:  pkgconfig(python3)
 BuildRequires:  pyproject-rpm-macros

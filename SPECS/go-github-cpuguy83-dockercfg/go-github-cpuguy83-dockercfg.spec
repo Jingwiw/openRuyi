@@ -13,15 +13,13 @@ Release:        %autorelease
 Summary:        Library to load docker CLI configs, auths, etc w/ minimal deps
 License:        MIT
 URL:            https://github.com/cpuguy83/dockercfg
-#!RemoteAsset
+#!RemoteAsset:  sha256:b39388b8f261c75de246db1d343f9f1a15944d39c2aa66617b9c8eb420b2e6b5
 Source0:        https://github.com/cpuguy83/dockercfg/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
 
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
-
-Provides:       go(github.com/cpuguy83/dockercfg) = %{version}
 
 %description
 Go library to load docker CLI configs, auths, etc. with minimal deps. So
@@ -33,4 +31,4 @@ far the only deps are on the stdlib.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Helpers for tests. You don't have to like it.
 License:        CC0-1.0
 URL:            https://github.com/zeebo/assert
-#!RemoteAsset
+#!RemoteAsset:  sha256:1cdf6f5e2448dd4f7892c504d9dc89e31e13c3904b340c5aebf9d68d39729d78
 Source0:        https://github.com/zeebo/assert/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -22,8 +22,6 @@ BuildOption(prep):  -n %{_name}-%{version}
 
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
-
-Provides:       go(github.com/zeebo/assert) = %{version}
 
 %description
 This is a helper package intended to help with testing golang packages.
@@ -34,4 +32,4 @@ This is a helper package intended to help with testing golang packages.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

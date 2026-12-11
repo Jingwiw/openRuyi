@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Drop-in replacement for Go's flag package, implementing POSIX/GNU-style --flags.
 License:        BSD-3-Clause
 URL:            https://github.com/spf13/pflag
-#!RemoteAsset
+#!RemoteAsset:  sha256:3d69f6fc641f43f3cb7bc309d083da7ca2110d11c0bbcec5d4c01036e884014f
 Source0:        https://github.com/spf13/pflag/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -23,8 +23,6 @@ BuildOption(check):  -vet=off
 
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
-
-Provides:       go(github.com/spf13/pflag) = %{version}
 
 %description
 pflag is a drop-in replacement for Go's flag package, implementing
@@ -45,4 +43,4 @@ language, which can be found in the LICENSE file.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

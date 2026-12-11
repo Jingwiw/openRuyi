@@ -15,7 +15,7 @@ Release:        %autorelease
 Summary:        Build self-updating Go programs
 License:        Apache-2.0
 URL:            https://github.com/minio/selfupdate
-#!RemoteAsset
+#!RemoteAsset:  sha256:eb98c54c3683461d3804dca6766972db7a4e25a9b83af500c5a13addb8e0585a
 Source0:        https://github.com/minio/selfupdate/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -24,8 +24,6 @@ BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(aead.dev/minisign)
 BuildRequires:  go(golang.org/x/crypto)
-
-Provides:       go(github.com/minio/selfupdate) = %{version}
 
 Requires:       go(aead.dev/minisign)
 
@@ -49,4 +47,4 @@ verification.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

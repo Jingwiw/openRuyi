@@ -15,7 +15,7 @@ Release:        %autorelease
 Summary:        Advanced ANSI style & color support for your terminal applications
 License:        MIT
 URL:            https://github.com/muesli/termenv
-#!RemoteAsset
+#!RemoteAsset:  sha256:2a65e544c8757ce90669d1ec3e1e61b469d72dafb086e9d114961dc75632f210
 Source0:        https://github.com/muesli/termenv/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -27,8 +27,6 @@ BuildRequires:  go(github.com/lucasb-eyer/go-colorful)
 BuildRequires:  go(github.com/mattn/go-isatty)
 BuildRequires:  go(github.com/rivo/uniseg)
 BuildRequires:  go(golang.org/x/sys)
-
-Provides:       go(github.com/muesli/termenv) = %{version}
 
 Requires:       go(github.com/aymanbagabas/go-osc52)
 Requires:       go(github.com/lucasb-eyer/go-colorful)
@@ -49,4 +47,4 @@ escape sequences and color conversions.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

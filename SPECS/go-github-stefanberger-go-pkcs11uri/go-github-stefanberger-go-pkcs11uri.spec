@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 #
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MulanPSL-2.0
 
 %define _name           go-pkcs11uri
 %define go_import_path  github.com/stefanberger/go-pkcs11uri
@@ -20,8 +20,6 @@ BuildSystem:    golangmodules
 
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
-
-Provides:       go(github.com/stefanberger/go-pkcs11uri) = %{version}
 
 %description
 Parser and formatter for PKCS#11 URIs written in Go.

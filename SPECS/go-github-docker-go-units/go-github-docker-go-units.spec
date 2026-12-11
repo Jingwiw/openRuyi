@@ -13,15 +13,13 @@ Release:        %autorelease
 Summary:        Parse and print size and time units in human-readable format
 License:        Apache-2.0
 URL:            https://github.com/docker/go-units
-#!RemoteAsset
+#!RemoteAsset:  sha256:db0a1d3e4deaa52401423bf76cce0a5100cf2e51db3c33cf3c70b7953c7d6234
 Source0:        https://github.com/docker/go-units/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
 
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
-
-Provides:       go(github.com/docker/go-units) = %{version}
 
 %description
 go-units is a library to transform human friendly measurements into
@@ -33,4 +31,4 @@ machine friendly values.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

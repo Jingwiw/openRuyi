@@ -13,15 +13,13 @@ Release:        %autorelease
 Summary:        Provides a unified interface for wrapping io objects in a mutex
 License:        MPL-2.0
 URL:            https://github.com/hashicorp/go-gatedio
-#!RemoteAsset
+#!RemoteAsset:  sha256:e31af667617112541f3c79999defaea9eee316969ab867674dfd2fa6f3dc5b77
 Source0:        https://github.com/hashicorp/go-gatedio/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
 
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
-
-Provides:       go(github.com/hashicorp/go-gatedio) = %{version}
 
 %description
 The gatedio package provides tiny wrappers around the io.ReadWriter,
@@ -38,4 +36,4 @@ therefore must be wrapped in some kind of mutex.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

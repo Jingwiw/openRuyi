@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
 #
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MulanPSL-2.0
 
 %define _name           certtostore
 %define go_import_path  github.com/google/certtostore
@@ -23,8 +23,6 @@ BuildRequires:  go(github.com/StackExchange/wmi)
 BuildRequires:  go(github.com/google/deck)
 BuildRequires:  go(golang.org/x/crypto)
 BuildRequires:  go(golang.org/x/sys)
-
-Provides:       go(github.com/google/certtostore) = %{version}
 
 Requires:       go(golang.org/x/crypto)
 Requires:       go(golang.org/x/sys)

@@ -13,15 +13,13 @@ Release:        %autorelease
 Summary:        Golang syslog wrapper, cross-compile friendly
 License:        MIT
 URL:            https://github.com/hashicorp/go-syslog
-#!RemoteAsset
+#!RemoteAsset:  sha256:be4bda814c068311ea8e185e2d108077f167897cfa868ada7f56d97a10f3d602
 Source0:        https://github.com/hashicorp/go-syslog/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
 
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
-
-Provides:       go(github.com/hashicorp/go-syslog) = %{version}
 
 %description
 This repository provides a very simple gsyslog package. The point of
@@ -40,4 +38,4 @@ OSX system.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Simple logging for Development
 License:        MIT
 URL:            https://github.com/olekukonko/ll
-#!RemoteAsset
+#!RemoteAsset:  sha256:45102a141a1a36cbd7c96ead64c36d4bbb59fccdf70e8ef9679cd9197b26e2ca
 Source0:        https://github.com/olekukonko/ll/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -23,8 +23,6 @@ BuildOption(prep):  -n %{_name}-%{version}
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/olekukonko/cat)
-
-Provides:       go(github.com/olekukonko/ll) = %{version}
 
 Requires:       go(github.com/olekukonko/cat)
 
@@ -60,4 +58,4 @@ Key Features
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

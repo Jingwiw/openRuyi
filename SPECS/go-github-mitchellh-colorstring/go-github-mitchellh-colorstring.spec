@@ -14,15 +14,13 @@ Release:        %autorelease
 Summary:        Go (golang) library for colorizing strings for terminal output.
 License:        MIT
 URL:            https://github.com/mitchellh/colorstring
-#!RemoteAsset
+#!RemoteAsset:  sha256:81153a3df6056eaa280817eb0a762bfd6b59348b01c2680e71e780d50246f846
 Source0:        https://github.com/mitchellh/colorstring/archive/%{commit_id}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
 
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
-
-Provides:       go(github.com/mitchellh/colorstring) = %{version}
 
 %description
 colorstring is a Go library for outputting colored strings to
@@ -35,4 +33,4 @@ to specify the color to print as.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

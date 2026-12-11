@@ -13,15 +13,13 @@ Release:        %autorelease
 Summary:        Detect starting from Windows explorer
 License:        Apache-2.0
 URL:            https://github.com/inconshreveable/mousetrap
-#!RemoteAsset
+#!RemoteAsset:  sha256:6342b23bb58b0fc9a948771ef9a8bdc8f6a77fba0e95a97d85858e134a557439
 Source0:        https://github.com/inconshreveable/mousetrap/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
 
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
-
-Provides:       go(github.com/inconshreveable/mousetrap) = %{version}
 
 %description
 mousetrap is a tiny library that answers a single question.
@@ -34,4 +32,4 @@ On a Windows machine, was the process invoked by someone double clicking on the 
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

@@ -42,11 +42,9 @@ Source5:        openruyi-distribution.ini
 Source6:        firefox.xml
 
 # What if firefox add another language? We should start at 200 - 251
-# Language packs: zh-CN, zh-TW, en-GB, en-US, fr. Open an issue to request another locale.
+# Open an issue to request another locale.
 #!RemoteAsset:  sha256:ac845a9c9f138f50343ae891f247aae3ffdf92453fc3fc3ac8010b68ddaf3880
 Source200:      https://ftp.mozilla.org/pub/firefox/releases/%{version}/linux-x86_64/xpi/en-GB.xpi
-#!RemoteAsset:  sha256:c27b8c7b193e779aa26d3a401fe8b60aeb8bef6f16ed7b71c9f02cb1d55c9bd9
-Source201:      https://ftp.mozilla.org/pub/firefox/releases/%{version}/linux-x86_64/xpi/en-US.xpi
 #!RemoteAsset:  sha256:799313a99c29d926e62d09f87be2d58e11a7881e688fe5abf40ae8622c0d3e06
 Source202:      https://ftp.mozilla.org/pub/firefox/releases/%{version}/linux-x86_64/xpi/fr.xpi
 #!RemoteAsset:  sha256:71f6566e0d91d0cf7b727d219b2235ed9d73a83234b262b1651c4fa16afaacc4
@@ -222,7 +220,7 @@ done
 
 # We use %lang() for langpacks
 : > %{name}.lang
-for langpack in %{SOURCE200} %{SOURCE201} %{SOURCE202} %{SOURCE203} %{SOURCE204}; do
+for langpack in %{SOURCE200} %{SOURCE202} %{SOURCE203} %{SOURCE204}; do
     language="$(basename "$langpack" .xpi)"
     file="%{_libdir}/firefox/distribution/extensions/langpack-${language}@firefox.mozilla.org.xpi"
     install -Dpm0644 "$langpack" "%{buildroot}$file"

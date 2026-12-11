@@ -215,10 +215,6 @@ Static library files for Qt6.
 %package        gui
 Summary:        Qt6 GUI-related libraries
 Requires:       %{name}%{?_isa} = %{version}-%{release}
-%if %{with xcb}
-Requires:       pkgconfig(xcb-util)
-Requires:       pkgconfig(xkbcommon-x11)
-%endif
 # Requires:       glx-utils
 
 %description    gui

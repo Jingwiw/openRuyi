@@ -8,18 +8,18 @@
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           dnf5
-Version:        5.4.2.0
+Version:        5.4.9.0
 Release:        %autorelease
 Summary:        Command-line package manager
 License:        GPL-2.0-or-later
 URL:            https://github.com/rpm-software-management/dnf5
-#!RemoteAsset:  sha256:fd37bad6c772bd0cc784a7a8808d530dfc06782f8dc7b225752eb296fcd1b7ad
+#!RemoteAsset:  sha256:1d306568dbce73dd3efe86b05f2dd160008d0630cc2f142b8576ca571dda76d2
 Source0:        https://github.com/rpm-software-management/dnf5/archive/%{version}/dnf5-%{version}.tar.gz
 BuildSystem:    cmake
 
 BuildOption(conf):  -DVERSION_PRIME:STRING=5
 BuildOption(conf):  -DVERSION_MAJOR:STRING=4
-BuildOption(conf):  -DVERSION_MINOR:STRING=2
+BuildOption(conf):  -DVERSION_MINOR:STRING=9
 BuildOption(conf):  -DVERSION_MICRO:STRING=0
 BuildOption(conf):  -DPACKAGE_VERSION:STRING=%{version}
 BuildOption(conf):  -DWITH_LIBDNF5_CLI:BOOL=ON
@@ -37,6 +37,10 @@ BuildOption(conf):  -DWITH_PYTHON3:BOOL=ON
 BuildOption(conf):  -DWITH_RUBY:BOOL=OFF
 BuildOption(conf):  -DWITH_TESTS:BOOL=OFF
 BuildOption(conf):  -DWITH_PLUGIN_APPSTREAM:BOOL=OFF
+# Avoid build failed with json-c 0.19
+# /usr/include/json-c/linkhash.h:376:33: error: ‘long unsigned int lh_get_hash(const lh_table*, const void*)’ defined but not used [-Werror=unused-function]
+#   376 | static _LH_INLINE unsigned long lh_get_hash(const struct lh_table *t, const void *k)
+BuildOption(conf):  -DCMAKE_CXX_FLAGS=-Wno-error=unused-function
 
 BuildRequires:  cmake
 BuildRequires:  gcc-c++ >= 10.1
@@ -49,7 +53,7 @@ BuildRequires:  pkgconfig(libsolv) >= 0.7.36
 BuildRequires:  pkgconfig(libsolvext) >= 0.7.25
 BuildRequires:  pkgconfig(rpm) >= 4.19.0
 BuildRequires:  pkgconfig(sqlite3) >= 3.35.0
-BuildRequires:  pkgconfig(libpkgmanifest)
+BuildRequires:  pkgconfig(libpkgmanifest) >= 0.6.0
 BuildRequires:  pkgconfig(systemd)
 BuildRequires:  toml11
 BuildRequires:  pkgconfig(zlib)
@@ -89,6 +93,7 @@ Library for working with a terminal in a command-line package manager.
 Summary:        Core plugins for dnf5
 Requires:       %{name}%{?_isa} = %{version}-%{release}
 Requires:       curl
+Requires:       libpkgmanifest >= 0.6.0
 
 %description    plugins
 Core DNF5 plugins that enhance dnf5 with commands like builddep, config-manager, copr, etc.
@@ -151,9 +156,10 @@ sed -i 's/enabled = host-only/enabled = false/g' %{buildroot}%{_sysconfdir}/dnf/
 %dir %{_datadir}/dnf5/dnf5-plugins
 %dir %{_sysconfdir}/dnf/dnf5-plugins
 %dir %{_libdir}/libdnf5/plugins
-%{_sysconfdir}/bash_completion.d/dnf5
-%{_datadir}/zsh/site-functions/_dnf5
 %{_bindir}/dnf-automatic
+%{_datadir}/dbus-1/interfaces/org.rpm.dnf.v0.Automatic.xml
+%{_datadir}/dbus-1/system.d/org.rpm.dnf.v0.Automatic.conf
+%{_sysconfdir}/bash_completion.d/dnf5
 %{_unitdir}/dnf-automatic.service
 %{_unitdir}/dnf-automatic.timer
 %{_unitdir}/dnf5-automatic.service
@@ -162,6 +168,7 @@ sed -i 's/enabled = host-only/enabled = false/g' %{buildroot}%{_sysconfdir}/dnf/
 %{_unitdir}/dnf5-makecache.timer
 %{_unitdir}/dnf5-offline-transaction-cleanup.service
 %{_unitdir}/dnf5-offline-transaction.service
+%{zsh_completions_dir}/_dnf5
 
 %files -n libdnf5
 %license lgpl-2.1.txt
@@ -182,6 +189,7 @@ sed -i 's/enabled = host-only/enabled = false/g' %{buildroot}%{_sysconfdir}/dnf/
 %{_libdir}/libdnf5.so.*
 %ghost %attr(0755, root, root) %dir %{_var}/cache/libdnf5
 %ghost %attr(0755, root, root) %dir %{_sharedstatedir}/dnf
+%{_tmpfilesdir}/libdnf5.conf
 
 %files -n libdnf5-cli
 %{_libdir}/libdnf5-cli.so.*
@@ -194,6 +202,7 @@ sed -i 's/enabled = host-only/enabled = false/g' %{buildroot}%{_sysconfdir}/dnf/
 %config(noreplace) %{_sysconfdir}/dnf/libdnf5-plugins/expired-pgp-keys.conf
 %config(noreplace) %{_sysconfdir}/dnf/libdnf5-plugins/local.conf
 %config(noreplace) %{_sysconfdir}/dnf/libdnf5-plugins/python_plugins_loader.conf
+%config(noreplace) %{_sysconfdir}/dnf/libdnf5-plugins/00-systemd-inhibit.conf
 %dir %{_libdir}/dnf5
 %dir %{_libdir}/dnf5/plugins
 %doc %{_libdir}/dnf5/plugins/README

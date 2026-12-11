@@ -15,15 +15,13 @@ Release:        %autorelease
 Summary:        ⏱ The exponential backoff algorithm in Go
 License:        MIT
 URL:            https://github.com/cenkalti/backoff
-#!RemoteAsset
+#!RemoteAsset:  sha256:e967898e592ef838ca5ccfa68cf407d97adbfa757391f8942be9763646cbe3c5
 Source0:        https://github.com/cenkalti/backoff/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
 
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
-
-Provides:       go(github.com/cenkalti/backoff) = %{version}
 
 %description
 This is a Go port of the exponential backoff algorithm from Google's
@@ -43,4 +41,4 @@ threshold is met.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

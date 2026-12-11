@@ -2,17 +2,18 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: yyjeqhc <jialin.oerv@isrc.iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
 Name:           wpa_supplicant
-Version:        2.11
+Version:        2.12.2
 Release:        %autorelease
 Summary:        WPA/WPA2/IEEE 802.1X Supplicant
 License:        BSD-3-Clause
 URL:            http://w1.fi/wpa_supplicant/
 VCS:            git:https://git.w1.fi/cgit/hostap/
-#!RemoteAsset
+#!RemoteAsset:  sha256:69355cba5418b1beefbb0ab1dee8516ad863b19abab942b22535b6cd113012c5
 Source0:        http://w1.fi/releases/wpa_supplicant-%{version}.tar.gz
 Source1:        wpa_supplicant.conf
 Source2:        wpa_supplicant.service
@@ -21,6 +22,7 @@ Source4:        wpa_supplicant.logrotate
 BuildSystem:    autotools
 
 BuildOption(build):  -C wpa_supplicant
+BuildOption(build):  BINDIR=%{_sbindir}
 BuildOption(build):  CXXFLAGS="${CXXFLAGS:-%optflags} -fPIE -DPIE"
 BuildOption(build):  LDFLAGS="${LDFLAGS:-%optflags} -pie -Wl,-z,now"
 BuildOption(install):  -C wpa_supplicant
@@ -29,7 +31,6 @@ BuildOption(install):  LIBDIR=%{_libdir}
 BuildOption(install):  DESTDIR=%{buildroot}
 
 BuildRequires:  make
-BuildRequires:  gcc
 BuildRequires:  pkgconfig(openssl)
 BuildRequires:  pkgconfig(readline)
 BuildRequires:  pkgconfig(dbus-1)
@@ -101,4 +102,4 @@ install -m 0644 wpa_supplicant/doc/docbook/*.5 %{buildroot}%{_mandir}/man5
 %{_mandir}/man5/wpa_supplicant.conf.5*
 
 %changelog
-%{?autochangelog}
+%autochangelog

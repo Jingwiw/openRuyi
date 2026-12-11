@@ -15,15 +15,13 @@ Release:        %autorelease
 Summary:        Mergo: merging Go structs and maps since 2013
 License:        BSD-3-Clause
 URL:            https://github.com/imdario/mergo
-#!RemoteAsset
+#!RemoteAsset:  sha256:ea63e957639684b877cecc85570c4e6bfda76315027bf86b61f0084a43482a8e
 Source0:        https://github.com/imdario/mergo/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
 
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
-
-Provides:       go(dario.cat/mergo) = %{version}
 
 %description
 A helper to merge structs and maps in Golang. Useful for configuration
@@ -41,4 +39,4 @@ recursively any exported one. It also won't merge structs inside maps
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

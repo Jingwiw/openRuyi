@@ -14,7 +14,7 @@ Release:        %autorelease
 Summary:        SOCKS5 server in Golang
 License:        MIT
 URL:            https://github.com/armon/go-socks5
-#!RemoteAsset
+#!RemoteAsset:  sha256:0bafeab3cb9264bc172ecb3af7dd5d115d69898f422cabd5a52351213e0a8267
 Source0:        https://github.com/armon/go-socks5/archive/%{commit_id}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -22,8 +22,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(golang.org/x/net)
-
-Provides:       go(github.com/armon/go-socks5) = %{version}
 
 %description
 Provides the socks5 package that implements a SOCKS5 server
@@ -37,4 +35,4 @@ layer. This can be used to bypass firewalls or NATs.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

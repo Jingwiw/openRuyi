@@ -13,15 +13,13 @@ Release:        %autorelease
 Summary:        Utilities for Go structs
 License:        MIT
 URL:            https://github.com/fatih/structs
-#!RemoteAsset
+#!RemoteAsset:  sha256:7479adacd8172f74968da4e1e14f1cc47c0bc98c48f44c09c497416dc8c9dfe4
 Source0:        https://github.com/fatih/structs/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
 
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
-
-Provides:       go(github.com/fatih/structs) = %{version}
 
 %description
 Structs contains various utilities to work with Go (Golang) structs. It
@@ -37,4 +35,4 @@ existing code.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

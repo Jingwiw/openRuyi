@@ -15,15 +15,13 @@ Release:        %autorelease
 Summary:        Fast varint library for Go
 License:        MIT
 URL:            https://github.com/dennwc/varint
-#!RemoteAsset
+#!RemoteAsset:  sha256:4300e5fb475f56a045f0f65da75b636a09d37ab7c573c82b81257ece96286f57
 Source0:        https://github.com/dennwc/varint/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
 
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
-
-Provides:       go(github.com/dennwc/varint) = %{version}
 
 %description
 This package provides an optimized implementation of protobuf's varint
@@ -35,4 +33,4 @@ encoding/decoding. It has no dependencies.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        A golang package for converting to snake_case or CamelCase
 License:        MIT
 URL:            https://github.com/iancoleman/strcase
-#!RemoteAsset
+#!RemoteAsset:  sha256:1cd6a7584be53d74b1e3014fa7d50a998b330580ec13109cd0558f554d3457e9
 Source0:        https://github.com/iancoleman/strcase/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -22,8 +22,6 @@ BuildOption(prep):  -n %{_name}-%{version}
 
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
-
-Provides:       go(github.com/iancoleman/strcase) = %{version}
 
 %description
 strcase is a go package for converting string case to various cases
@@ -37,4 +35,4 @@ conversion table below.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

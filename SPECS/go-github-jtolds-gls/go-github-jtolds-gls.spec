@@ -1,5 +1,6 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+#
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %define _name           gls
@@ -18,8 +19,6 @@ BuildSystem:    golangmodules
 
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
-
-Provides:       go(%{go_import_path}) = %{version}
 
 %description
 GLS provides goroutine-local storage primitives for Go.

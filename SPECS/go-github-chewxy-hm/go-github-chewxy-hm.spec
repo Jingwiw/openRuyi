@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        a simple Hindley-Milner type system in Go
 License:        MIT
 URL:            https://github.com/chewxy/hm
-#!RemoteAsset
+#!RemoteAsset:  sha256:a204f8d582e3374104a32f104b6002fbc6ea01b2208feb6a965153a76516f80f
 Source0:        https://github.com/chewxy/hm/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -26,8 +26,6 @@ BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/pkg/errors)
 BuildRequires:  go(github.com/xtgo/set)
 BuildRequires:  go(github.com/stretchr/testify)
-
-Provides:       go(github.com/chewxy/hm) = %{version}
 
 Requires:       go(github.com/pkg/errors)
 Requires:       go(github.com/xtgo/set)
@@ -43,4 +41,4 @@ system.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

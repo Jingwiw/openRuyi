@@ -16,15 +16,13 @@ Release:        %autorelease
 Summary:        A generic latency benchmarking library.
 License:        Apache-2.0
 URL:            https://github.com/benmathews/bench
-#!RemoteAsset
+#!RemoteAsset:  sha256:6c61e88b0b260854f4e4fbc33a73f16461bb4401e61f472f346d6239818b30d5
 Source0:        https://github.com/benmathews/bench/archive/%{commit_id}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
 
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
-
-Provides:       go(github.com/benmathews/bench) = %{version}
 
 %description
 Bench is a generic latency benchmarking library. It's generic in the
@@ -39,4 +37,4 @@ out of the box.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

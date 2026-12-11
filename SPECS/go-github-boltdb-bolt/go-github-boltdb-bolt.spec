@@ -15,15 +15,13 @@ Release:        %autorelease
 Summary:        An embedded key/value database for Go.
 License:        MIT
 URL:            https://github.com/boltdb/bolt
-#!RemoteAsset
+#!RemoteAsset:  sha256:b5ae498b780f535a5d308c188dee1329b3536275d29ad6758876084c0b8586a8
 Source0:        https://github.com/boltdb/bolt/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
 
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
-
-Provides:       go(github.com/boltdb/bolt) = %{version}
 
 %description
 Bolt is a pure Go key/value store inspired by Howard Chu's
@@ -38,4 +36,4 @@ Postgres or MySQL.
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

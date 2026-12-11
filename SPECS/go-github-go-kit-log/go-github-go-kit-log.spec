@@ -1,5 +1,6 @@
 # SPDX-FileCopyrightText: (C) 2026 Institute of Software, Chinese Academy of Sciences (ISCAS)
 # SPDX-FileCopyrightText: (C) 2026 openRuyi Project Contributors
+#
 # SPDX-License-Identifier: MulanPSL-2.0
 
 %define _name           log
@@ -19,8 +20,6 @@ BuildSystem:    golangmodules
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
 BuildRequires:  go(github.com/go-logfmt/logfmt)
-
-Provides:       go(%{go_import_path}) = %{version}
 
 Requires:       go(github.com/go-logfmt/logfmt)
 

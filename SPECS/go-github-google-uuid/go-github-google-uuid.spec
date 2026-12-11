@@ -13,7 +13,7 @@ Release:        %autorelease
 Summary:        Go package for UUIDs based on RFC 4122 and DCE 1.1: Authentication and Security Services.
 License:        BSD-3-Clause
 URL:            https://github.com/google/uuid
-#!RemoteAsset
+#!RemoteAsset:  sha256:ee63376b5675376c60e055ed66e5f3651ccc703bd580c022b8ad00cea309252d
 Source0:        https://github.com/google/uuid/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -22,8 +22,6 @@ BuildOption(prep):  -n %{_name}-%{version}
 
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
-
-Provides:       go(github.com/google/uuid) = %{version}
 
 %description
 The uuid package generates and inspects UUIDs based on RFC 9562
@@ -43,4 +41,4 @@ UUID).
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

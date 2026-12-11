@@ -15,7 +15,7 @@ Release:        %autorelease
 Summary:        Levenshtein Distance in Go
 License:        BSD-3-Clause
 URL:            https://github.com/arbovm/levenshtein
-#!RemoteAsset
+#!RemoteAsset:  sha256:5f3a0a77e8ee9ed14cc7ff7573fc5cf3e1f499d85b5cbf94be52da9526bc8fc7
 Source0:        https://github.com/arbovm/levenshtein/archive/%{commit_id}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
@@ -24,8 +24,6 @@ BuildOption(prep):  -n %{_name}-%{commit_id}
 
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
-
-Provides:       go(github.com/arbovm/levenshtein) = %{version}
 
 %description
 Go (http://golang.org) package to calculate the Levenshtein Distance
@@ -40,4 +38,4 @@ Go (http://golang.org) package to calculate the Levenshtein Distance
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

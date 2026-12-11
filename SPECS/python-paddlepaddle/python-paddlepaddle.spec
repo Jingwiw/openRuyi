@@ -52,6 +52,11 @@ BuildOption(check):  -e 'paddle.distributed.transpiler.geo_sgd_transpiler'
 BuildOption(check):  -e 'paddle.libs.libcommon'
 BuildOption(check):  -e 'paddle.libs.libphi'
 BuildOption(check):  -e 'paddle.libs.libphi_core'
+# Paddle 3.3.1 SOT (Symbolic Opcode Translator) does not support Python 3.15+
+# (disabled in paddle/fluid/pybind/sot/macros.h and raises NotImplementedError
+# on import in opcode_info.py).
+BuildOption(check):  -e 'paddle.jit.sot'
+BuildOption(check):  -e 'paddle.jit.sot.*'
 
 BuildRequires:  abseil-cpp-devel
 BuildRequires:  pkgconfig(python3)
@@ -136,6 +141,10 @@ Provides:       python3-%{srcname}%{?_isa} = %{version}-%{release}
 2014-use-system-yaml-cpp-include-in-inference-dist.patch
 # Preserve system protobuf's Abseil link dependency.
 2015-link-system-abseil-from-protobuf-targets.patch
+# Format vector<string> before VLOG to avoid ADL failure with system Abseil log.
+2016-Fix-op_translator-build-with-system-Abseil-log.patch
+# Format AmpOperators before VLOG to satisfy Abseil log's const-ref operator<<.
+2017-fix-imperative-vlog-amp-operators-for-absl.patch
 
 %description
 PaddlePaddle is a deep learning framework that supports model development,

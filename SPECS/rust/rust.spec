@@ -10,6 +10,7 @@
 
 %bcond rust_bin 0
 
+%global llvm_maj_ver 23
 %ifarch x86_64
 %global rust_arch x86_64-unknown-linux-gnu
 %endif
@@ -25,18 +26,17 @@
 # PKG_CONFIG_ALLOW_CROSS let pkg-config work in this
 # special "cross-compile" scenario.
 %global rust_env PKG_CONFIG_ALLOW_CROSS=1
-%global rust_env %{rust_env} RUSTONIG_SYSTEM_LIBONIG=1
 %global rust_env %{rust_env} LIBSSH2_SYS_USE_PKG_CONFIG=1
 %global rust_env %{rust_env} RUST_BACKTRACE=1
 
 Name:           rust
-Version:        1.97.1
+Version:        1.99.1
 Release:        %autorelease
 Summary:        Rust systems programming language
 License:        MIT AND Apache-2.0
 URL:            http://www.rust-lang.org/
 VCS:            git:https://github.com/rust-lang/rust.git
-#!RemoteAsset:  sha256:0ed06fdaffd4722a7702e0b4eebfafc897ab8f513e8e1b247cdd7e5c6df6ded2
+#!RemoteAsset:  sha256:6451598a99e77f07571960f6b21d577399d3a30f33e80cbd2e3a4aae6535d265
 Source0:        https://static.rust-lang.org/dist/rustc-%{version}-src.tar.xz
 Source1:        rust-openruyi.toml.in
 
@@ -45,28 +45,26 @@ Source1:        rust-openruyi.toml.in
 # https://github.com/AOSC-Tracking/rustc/commit/ff025502e771540faa8d562bfe8906377f2db1e9
 Patch1000:      1000-bootstrap-Workaround-for-system-stage0.patch
 
-BuildRequires:  clang
+BuildRequires:  clang%{llvm_maj_ver}
 BuildRequires:  gcc-c++
 BuildRequires:  pkgconfig(libxml-2.0)
-BuildRequires:  llvm-devel
-BuildRequires:  compiler-rt
+BuildRequires:  llvm%{llvm_maj_ver}-devel
+BuildRequires:  compiler-rt%{llvm_maj_ver}
 BuildRequires:  pkgconfig
 BuildRequires:  pkgconfig(dbus-1)
 BuildRequires:  pkgconfig(libcurl)
-BuildRequires:  pkgconfig(libgit2) >= 1.9.2
+BuildRequires:  pkgconfig(libgit2) >= 1.9.6
 BuildRequires:  pkgconfig(libgit2) < 1.10.0
 BuildRequires:  pkgconfig(liblzma)
-BuildRequires:  pkgconfig(libpcre2-8)
 BuildRequires:  pkgconfig(libssh2)
-BuildRequires:  pkgconfig(oniguruma)
 BuildRequires:  pkgconfig(openssl)
 BuildRequires:  pkgconfig(zlib)
 BuildRequires:  python3
 BuildRequires:  findutils
 %if %{with rust_bin}
-BuildRequires:  rust-bin >= 1.96.0
+BuildRequires:  rust-bin >= 1.98.0
 %else
-BuildRequires:  rust >= 1.96.0
+BuildRequires:  rust >= 1.98.0
 %endif
 # For tests.
 BuildRequires:  git-core
@@ -89,22 +87,25 @@ rm -rf src/llvm-project/libunwind/*
 
 find . -type f -regex  ".*\.\(exe\|a\|dll\|lib\)$" -delete
 find vendor -name .cargo-checksum.json -exec sed -i.uncheck -e 's/"files":{[^}]*}/"files":{ }/' '{}' '+'
-sed 's/CLANG-MAJOR-VERSION/%{clang_major_version}/' %{SOURCE1} > bootstrap.toml
+sed 's/CLANG-MAJOR-VERSION/%{llvm_maj_ver}/' %{SOURCE1} > bootstrap.toml
 
 %build
 export %{rust_env}
+%set_build_flags
 ./x build --target %{rust_arch} --host %{rust_arch}
 
 %install
 export %{rust_env}
+%set_build_flags
 DESTDIR=%{buildroot} ./x.py install --target %{rust_arch} --host %{rust_arch}
 rm -rf %{buildroot}/usr/share/doc/docs
 
 %check
 export %{rust_env}
+%set_build_flags
 # Exclude this test due to our llvm has no arm target.
 ./x.py test --no-fail-fast --target %{rust_arch} --host %{rust_arch} \
-            --exclude tests/run-make/rustdoc-target-modifiers || :
+            --exclude tests/run-make/rustdoc/target-modifiers || :
 # Skip these 2 tests due to no network access.
 ./x.py test --no-fail-fast --target %{rust_arch} --host %{rust_arch} cargo \
             --test-args '--skip net_err_suggests_fetch_with_cli --skip publish_to_crates_io_warns' || :

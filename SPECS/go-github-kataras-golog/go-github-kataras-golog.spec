@@ -13,15 +13,13 @@ Release:        %autorelease
 Summary:        A high-performant Logging Foundation for Go Applications. X3 faster than the rest leveled loggers.
 License:        BSD-3-Clause
 URL:            https://github.com/kataras/golog
-#!RemoteAsset
+#!RemoteAsset:  sha256:00ac9d916c6ac90d1ec8f5bcfb8c643d98037723f7f7cc111f0ae781db2103ae
 Source0:        https://github.com/kataras/golog/archive/v%{version}.tar.gz#/%{_name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    golangmodules
 
 BuildRequires:  go
 BuildRequires:  go-rpm-macros
-
-Provides:       go(github.com/kataras/golog) = %{version}
 
 %description
 golog is a zero-dependency simple, fast and easy-to-use level-based
@@ -33,4 +31,4 @@ logger written in Go Programming Language (https://go.dev).
 %{go_sys_gopath}/%{go_import_path}
 
 %changelog
-%{?autochangelog}
+%autochangelog

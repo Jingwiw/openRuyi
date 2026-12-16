@@ -32,6 +32,9 @@
 
 %run_ldconfig /sbin/ldconfig
 
+# Keep ISA attributes in RISC-V binaries when splitting off debuginfo.
+%_find_debuginfo_vendor_opts %["%{_target_cpu}" == "riscv64" ? "--keep-section .riscv.attributes" : ""]
+
 # find-supplements.ksyms parses this macro directly out of the spec file:
 %supplements_kernel_module() \
     %{expand:%(if ! rpm -q kernel-syms > /dev/null; then echo "%fail Please add the kernel-syms package to BuildRequires"; fi)}

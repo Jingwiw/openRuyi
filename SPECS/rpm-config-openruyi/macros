@@ -57,9 +57,17 @@
 # to be removed when added to the javapackages-tools package
 %_jvmjardir     %{_libdir}/jvm-exports
 
-# dropped from rpm package
-%requires_eq() %{expand:%(t=$(echo '%*' | LC_ALL=C xargs -r rpm -q --qf 'Requires: %%{name} = %%{epoch}:%%{version}\\n' | sed -e 's/ (none):/ /' -e 's/ 0:/ /' | grep -v "is not"); test -n "$t" || echo "%%{error: %%%%{requires_eq %*} does not resolve}"; echo $t)}
-%requires_ge() %{expand:%(t=$(echo '%*' | LC_ALL=C xargs -r rpm -q --qf 'Requires: %%{name} >= %%{epoch}:%%{version}\\n' | sed -e 's/ (none):/ /' -e 's/ 0:/ /' | grep -v "is not"); test -n "$t" || echo "%%{error: %%%%{requires_eq %*} does not resolve}"; echo $t)}
+# Query all packages before formatting so a missing package fails the expansion.
+%__requires_version() %{expand:%(\
+    set -f; packages=%{shescape:%3}; \
+    if test -n "$packages" && deps=$(rpm -q --qf 'Requires: %%{NAME} %2 %%{EPOCHNUM}:%%{VERSION}\\n' -- $packages); then \
+        printf '%%s\\n' "$deps" | sed 's/ 0:/ /'; \
+    else \
+        echo "%%{error:%1: cannot resolve $packages}"; \
+    fi)}
+%requires_eq() %{__requires_version %0 = %{quote:%*}}
+%requires_ge() %{__requires_version %0 >= %{quote:%*}}
+
 %__perl			/usr/bin/perl
 
 # we use the macro as one can easily override it and thus disable LTO for a particular package

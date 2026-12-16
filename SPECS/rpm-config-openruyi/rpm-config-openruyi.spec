@@ -66,6 +66,18 @@ mkdir -p %{buildroot}%{_rpmconfigdir}/macros.d
 install -p -m 755 -t %{buildroot}%{_rpmconfigdir}/ *.prov
 install -p -m 644 -t %{buildroot}%{_rpmconfigdir}/macros.d macros.*
 
+%check
+# Load the candidate macros, not the copy installed in the buildroot.
+eval_macro() {
+    rpm --load ./macros --eval "$1"
+}
+deps=$(eval_macro '%%requires_eq rpm bash')
+test "$(printf '%%s\n' "$deps" | grep -c '^Requires: ')" -eq 2
+eval_macro '%%requires_ge rpm' | grep -q '^Requires: rpm >= '
+if eval_macro '%%requires_ge rpm missing-rpm-config-test-package' 2>/dev/null; then
+    exit 1
+fi
+
 %files
 %dir %{_rpmconfigdir}/openruyi/
 %{_rpmconfigdir}/openruyi/macros

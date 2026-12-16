@@ -22,12 +22,12 @@
 
 # this script calls all scripts in /usr/lib/rpm/brp-openruyi.d
 %__os_install_post  \
-	/usr/lib/rpm/brp-compress \
+    %{?__brp_compress} \
     %{!?__debug_package:\
     %{?__brp_strip} \
     } \
     %{?__brp_remove_la_files} \
-	/usr/lib/rpm/brp-openruyi \
+    %{_rpmconfigdir}/brp-openruyi \
 %{nil}
 
 %run_ldconfig /sbin/ldconfig
@@ -75,7 +75,7 @@
 %_ld_as_needed_flags	%{?_ld_as_needed:-Wl,--as-needed}
 
 # General Compiler Flags
-%openruyi_general_flags     -O2 -g -fno-omit-frame-pointer -pipe %{_lto_cflags} -funwind-tables -fasynchronous-unwind-tables
+%openruyi_general_flags     -O2 -g -fno-omit-frame-pointer -pipe %{?_lto_cflags} -funwind-tables -fasynchronous-unwind-tables
 
 # Architecture Specific
 %openruyi_riscv_arch   -march=rva23u64
@@ -130,7 +130,7 @@
 %build_cxx %{__cxx}
 %build_cpp %{__cpp}
 
-# Use SHA-256 for FILEDIGESTS instead of default MD5
+# Use SHA-256 for file digests
 %_source_filedigest_algorithm 8
 %_binary_filedigest_algorithm 8
 

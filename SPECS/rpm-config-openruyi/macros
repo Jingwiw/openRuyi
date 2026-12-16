@@ -22,12 +22,12 @@
 
 # this script calls all scripts in /usr/lib/rpm/brp-openruyi.d
 %__os_install_post  \
-	/usr/lib/rpm/brp-compress \
+    %{?__brp_compress} \
     %{!?__debug_package:\
     %{?__brp_strip} \
     } \
     %{?__brp_remove_la_files} \
-	/usr/lib/rpm/brp-openruyi \
+    %{_rpmconfigdir}/brp-openruyi \
 %{nil}
 
 %run_ldconfig /sbin/ldconfig
@@ -57,9 +57,17 @@
 # to be removed when added to the javapackages-tools package
 %_jvmjardir     %{_libdir}/jvm-exports
 
-# dropped from rpm package
-%requires_eq() %{expand:%(t=$(echo '%*' | LC_ALL=C xargs -r rpm -q --qf 'Requires: %%{name} = %%{epoch}:%%{version}\\n' | sed -e 's/ (none):/ /' -e 's/ 0:/ /' | grep -v "is not"); test -n "$t" || echo "%%{error: %%%%{requires_eq %*} does not resolve}"; echo $t)}
-%requires_ge() %{expand:%(t=$(echo '%*' | LC_ALL=C xargs -r rpm -q --qf 'Requires: %%{name} >= %%{epoch}:%%{version}\\n' | sed -e 's/ (none):/ /' -e 's/ 0:/ /' | grep -v "is not"); test -n "$t" || echo "%%{error: %%%%{requires_eq %*} does not resolve}"; echo $t)}
+# Query all packages before formatting so a missing package fails the expansion.
+%__requires_version() %{expand:%(\
+    set -f; packages=%{shescape:%3}; \
+    if test -n "$packages" && deps=$(rpm -q --qf 'Requires: %%{NAME} %2 %%{EPOCHNUM}:%%{VERSION}\\n' -- $packages); then \
+        printf '%%s\\n' "$deps" | sed 's/ 0:/ /'; \
+    else \
+        echo "%%{error:%1: cannot resolve $packages}"; \
+    fi)}
+%requires_eq() %{__requires_version %0 = %{quote:%*}}
+%requires_ge() %{__requires_version %0 >= %{quote:%*}}
+
 %__perl			/usr/bin/perl
 
 # we use the macro as one can easily override it and thus disable LTO for a particular package
@@ -75,7 +83,7 @@
 %_ld_as_needed_flags	%{?_ld_as_needed:-Wl,--as-needed}
 
 # General Compiler Flags
-%openruyi_general_flags     -O2 -g -fno-omit-frame-pointer -pipe %{_lto_cflags} -funwind-tables -fasynchronous-unwind-tables
+%openruyi_general_flags     -O2 -g -fno-omit-frame-pointer -pipe %{?_lto_cflags} -funwind-tables -fasynchronous-unwind-tables
 
 # Architecture Specific
 %openruyi_riscv_arch   -march=rva23u64
@@ -130,7 +138,7 @@
 %build_cxx %{__cxx}
 %build_cpp %{__cpp}
 
-# Use SHA-256 for FILEDIGESTS instead of default MD5
+# Use SHA-256 for file digests
 %_source_filedigest_algorithm 8
 %_binary_filedigest_algorithm 8
 

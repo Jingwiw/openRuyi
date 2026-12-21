@@ -66,6 +66,8 @@ for generating delta rpm packages.
 
 %prep
 %autosetup -p1
+# Trade a slightly larger build root archive for less worker CPU time.
+sed -i 's/zstd --no-progress --rm -19 -T0/zstd --no-progress --rm -12 -T0/' build-recipe-preinstallimage
 
 %conf
 # No conf

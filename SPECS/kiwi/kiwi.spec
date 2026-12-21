@@ -147,7 +147,7 @@ Requires:       erofs-utils
 Requires:       xfsprogs
 Requires:       btrfs-progs
 Requires:       squashfs-tools
-Requires:       qemu-tools
+Requires:       %{_bindir}/qemu-img
 Requires:       kiwi-systemdeps-core = %{version}-%{release}
 
 %description    systemdeps-filesystems

@@ -411,8 +411,17 @@ BuildArch:      noarch
 %description    docs
 %{name}-docs provides documentation files regarding %{name}.
 
+%package        img
+Summary:        QEMU disk image utility
+Conflicts:      %{name}-tools%{?_isa} < %{version}-%{release}
+
+%description    img
+qemu-img creates, converts and checks disk images offline.
+Install qemu-tools for additional block drivers.
+
 %package        tools
 Summary:        %{name} support tools
+Requires:       %{name}-img%{?_isa} = %{version}-%{release}
 %if %{with have_xkb}
 Requires:       xkeyboard-config
 %endif
@@ -1184,6 +1193,13 @@ popd
 %if !%{with tools_only}
 %files
 
+%files img
+%license COPYING COPYING.LIB LICENSE
+%{_bindir}/qemu-img
+%if %{with have_man}
+%{_mandir}/man1/qemu-img.1*
+%endif
+
 %files tools
 %if %{with have_xkb}
 %{_bindir}/qemu-keymap
@@ -1221,12 +1237,10 @@ popd
 %{_sysconfdir}/qemu-ga
 %{_datadir}/%{name}/qemu-ga
 %dir %{_localstatedir}/log/qemu-ga
-%{_bindir}/qemu-img
 %{_bindir}/qemu-io
 %{_bindir}/qemu-nbd
 %{_bindir}/qemu-storage-daemon
 %if %{with have_man}
-%{_mandir}/man1/qemu-img.1*
 %{_mandir}/man8/qemu-nbd.8*
 %{_mandir}/man1/qemu-storage-daemon.1*
 %{_mandir}/man7/qemu-storage-daemon-qmp-ref.7*

@@ -37,7 +37,8 @@ BuildRequires:  unzip
 BuildRequires:  python3-bootstrap-devel
 BuildRequires:  python-flit-core-bootstrap
 %else
-BuildRequires:  python-srpm-macros
+BuildRequires:  python-srpm-macros >= 3.15
+BuildRequires:  python3-devel >= 3.15
 BuildRequires:  python3-rpm-generators
 %endif
 

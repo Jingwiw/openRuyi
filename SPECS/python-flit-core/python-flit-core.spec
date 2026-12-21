@@ -36,7 +36,8 @@ BuildArch:      noarch
 %if %{with bootstrap}
 BuildRequires:  python3-bootstrap-devel
 %else
-BuildRequires:  python-srpm-macros
+BuildRequires:  python-srpm-macros >= 3.15
+BuildRequires:  python3-devel >= 3.15
 BuildRequires:  python3-rpm-generators
 BuildRequires:  pyproject-rpm-macros
 %endif

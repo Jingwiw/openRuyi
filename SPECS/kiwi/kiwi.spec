@@ -14,14 +14,17 @@
 %bcond pxeboot 0
 
 Name:           kiwi
-Version:        11.0.2
+Version:        11.1.28
 Release:        %autorelease
 Summary:        Flexible operating system image builder
 License:        GPL-3.0-or-later
 URL:            http://osinside.github.io/kiwi/
 VCS:            git:https://github.com/OSInside/kiwi.git
-#!RemoteAsset:  sha256:9f92ce04827905276e3082deab03fb086219aa009e3a13c8b27f5b58d2cbee2b
+#!RemoteAsset:  sha256:5759e1f56bca569667ac278a0b450823d21410210591785b7dd285752827dad6
 Source0:        https://files.pythonhosted.org/packages/source/k/%{name}/%{name}-%{version}.tar.gz
+BuildSystem:    pyproject
+
+BuildOption(install):  kiwi
 
 BuildRequires:  pkgconfig(bash-completion)
 BuildRequires:  dracut
@@ -314,26 +317,20 @@ This package contains the kiwi-verity dracut module which is used for
 booting oem images built with KIWI and configured to use an embedded verity
 metadata block via the embed_verity_metadata type attribute.
 
-%prep
-%autosetup -p1
-
+%prep -a
 # Drop shebang for kiwi/xml_parse.py, as we don't intend to use it as an independent script
 sed -e "s|#!/usr/bin/env python||" -i kiwi/xml_parse.py
 
 %generate_buildrequires
 %pyproject_buildrequires
 
-%build
-%pyproject_wheel
-
 %if %{with docs}
+%build -a
 # Build docs
 make -C doc man
 %endif
 
-%install
-%pyproject_install
-
+%install -a
 # Upstream installs generated man pages through this target.
 %if %{with docs}
 make buildroot=%{buildroot}/ install
@@ -368,7 +365,7 @@ done
 %endif
 
 %if %{with check}
-%check
+%check -a
 %pytest
 %endif
 
@@ -406,9 +403,8 @@ done
 
 %files systemdeps
 
-%files -n python-%{name}
+%files -n python-%{name} -f %{pyproject_files}
 %license LICENSE
-%{python3_sitelib}/kiwi*/
 %dir %{_datadir}/kiwi
 %{_datadir}/kiwi/xsl_to_v74/
 

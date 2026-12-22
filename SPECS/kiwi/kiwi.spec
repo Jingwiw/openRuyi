@@ -14,13 +14,13 @@
 %bcond pxeboot 0
 
 Name:           kiwi
-Version:        11.0.2
+Version:        11.1.31
 Release:        %autorelease
 Summary:        Flexible operating system image builder
 License:        GPL-3.0-or-later
 URL:            http://osinside.github.io/kiwi/
 VCS:            git:https://github.com/OSInside/kiwi.git
-#!RemoteAsset:  sha256:9f92ce04827905276e3082deab03fb086219aa009e3a13c8b27f5b58d2cbee2b
+#!RemoteAsset:  sha256:20c71e5e955f7ed6e45c9ef05fe27b74986eef0d9feb9d60b468bec3cb177215
 Source0:        https://files.pythonhosted.org/packages/source/k/%{name}/%{name}-%{version}.tar.gz
 
 BuildRequires:  pkgconfig(bash-completion)
@@ -321,10 +321,17 @@ metadata block via the embed_verity_metadata type attribute.
 sed -e "s|#!/usr/bin/env python||" -i kiwi/xml_parse.py
 
 %generate_buildrequires
-%pyproject_buildrequires
+# The OBS locator is built below, not supplied by another source package.
+{
+    %pyproject_buildrequires
+} > %{_builddir}/kiwi.br
+awk '$1 != "python%{python3_pkgversion}dist(kiwi-source-locator-obs-plugin)"' %{_builddir}/kiwi.br
 
 %build
 %pyproject_wheel
+pushd plugins/kiwi-source-locator-obs-plugin
+%pyproject_wheel
+popd
 
 %if %{with docs}
 # Build docs
@@ -341,6 +348,9 @@ make buildroot=%{buildroot}/ install
 install -Dpm 644 completions/bash-completion %{buildroot}%{_datadir}/bash-completion/completions/kiwi-ng
 install -Dpm 644 kiwi.yml %{buildroot}%{_datadir}/kiwi/kiwi.yml.example
 install -d -m 755 %{buildroot}%{_datadir}/kiwi/kiwi.yml.d %{buildroot}%{_sysconfdir}/kiwi.yml.d
+install -d -m 755 %{buildroot}%{_sysconfdir}/kiwi/plugins
+install -Dpm 644 plugins/kiwi-source-locator-obs-plugin/kiwi-source-locator-obs-plugin.yml \
+    %{buildroot}%{_datadir}/kiwi/plugins/kiwi-source-locator-obs-plugin.yml.example
 cp -a helper/xsl_to_v74 %{buildroot}%{_datadir}/kiwi/
 %endif
 # dracut modules
@@ -408,7 +418,14 @@ done
 
 %files -n python-%{name}
 %license LICENSE
-%{python3_sitelib}/kiwi*/
+%{python3_sitelib}/kiwi/
+%{python3_sitelib}/kiwi-%{version}.dist-info/
+%{python3_sitelib}/kiwi_source_locator_obs_plugin/
+%{python3_sitelib}/kiwi_source_locator_obs_plugin-%{version}.dist-info/
+%dir %{_sysconfdir}/kiwi
+%dir %{_sysconfdir}/kiwi/plugins
+%dir %{_datadir}/kiwi/plugins
+%{_datadir}/kiwi/plugins/kiwi-source-locator-obs-plugin.yml.example
 %dir %{_datadir}/kiwi
 %{_datadir}/kiwi/xsl_to_v74/
 

@@ -8,15 +8,18 @@
 %global srcname testcloud
 
 Name:           python-%{srcname}
-Version:        0.12.0
+Version:        0.13.0
 Release:        %autorelease
 Summary:        Tool to download and boot cloud images locally
 License:        GPL-2.0-or-later
 URL:            https://github.com/teemtee/testcloud
-#!RemoteAsset:  sha256:26fd97d24996dd487e2f3ce5a5d28ce884fb8899454392704ea48a25b73e170a
+#!RemoteAsset:  sha256:cfe5825f3b93bcc8a8d55f66eb1d5e9eeaa10e59ab8b1f8598d2344bf25e69f0
 Source0:        https://files.pythonhosted.org/packages/source/t/%{srcname}/%{srcname}-%{version}.tar.gz
 BuildArch:      noarch
 BuildSystem:    pyproject
+
+# edk2-riscv-vars.fd is removed in qemu.spec, use virt_vars.fd from ovmf.spec instead.
+Patch2000:      2000-use-openruyi-uefi-firmware-for-riscv64.patch
 
 BuildOption(install):  -l %{srcname}
 
@@ -31,6 +34,7 @@ BuildRequires:  python3dist(setuptools)
 BuildRequires:  python3dist(wheel)
 BuildRequires:  python3dist(pytest)
 
+Requires:       ovmf
 Requires:       xorriso
 
 Provides:       python3-%{srcname} = %{version}-%{release}

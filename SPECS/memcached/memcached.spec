@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: (C) 2025 openRuyi Project Contributors
 # SPDX-FileContributor: Zheng Junjie <zhengjunjie@iscas.ac.cn>
 # SPDX-FileContributor: misaka00251 <liuxin@iscas.ac.cn>
+# SPDX-FileContributor: Li Guan <guanli.oerv@isrc.iscas.ac.cn>
 #
 # SPDX-License-Identifier: MulanPSL-2.0
 
@@ -12,13 +13,13 @@
 %bcond dtrace          0
 
 Name:           memcached
-Version:        1.6.28
+Version:        1.6.47
 Release:        %autorelease
 Summary:        In-memory caching service
 License:        BSD-3-Clause
 URL:            https://memcached.org/
 VCS:            git:https://github.com/memcached/memcached.git
-#!RemoteAsset:  sha256:b1d02d7e9887d80f4885a024931c8bbe9c16d333200d2dcadde8597892c54855
+#!RemoteAsset:  sha256:1a8ecf423b528147f8fb7a1ef36228e09e705ca58f8f8aa2efc09e7d43b5b13e
 Source:         https://memcached.org/files/memcached-%{version}.tar.gz
 BuildSystem:    autotools
 
@@ -50,6 +51,9 @@ BuildRequires:  pkgconfig(libseccomp)
 BuildRequires:  pkgconfig(libsasl2)
 %endif
 
+# memcached-tool is a Perl script that loads URI::Escape.
+Requires:       perl(URI::Escape)
+
 %description
 Memcached is an in-memory key-value store.  It has a small
 and generic API, and was originally intended for use with dynamic web
@@ -68,7 +72,7 @@ mkdir -p %{buildroot}/%{_localstatedir}/run/%{name}
 %{_includedir}/memcached/*.h
 %{_mandir}/man1/*.1*
 %doc AUTHORS ChangeLog COPYING NEWS README.md doc/CONTRIBUTORS doc/*.txt
-%dir %attr(750,nobody,nobody) %{_localstatedir}/run/%{name}
+%dir %attr(750,nobody,nobody) %{_localstatedir}/run/memcached
 
 %changelog
 %autochangelog

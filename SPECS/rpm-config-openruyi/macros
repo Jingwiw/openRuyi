@@ -5,6 +5,11 @@
 # verify digests is slower on riscv, so we only use 8.
 %_pkgverify_digests 8
 
+# make packages more reproducible
+%source_date_epoch_from_changelog 1
+%build_mtime_policy clamp_to_source_date_epoch
+%use_source_date_epoch_as_buildtime 1
+
 # directories
 %_infodir               %{_prefix}/share/info
 %_mandir                %{_prefix}/share/man
@@ -26,11 +31,15 @@
     %{!?__debug_package:\
     %{?__brp_strip} \
     } \
+    %{?__brp_strip_lto} \
+    %{!?_preserve_static_debuginfo: %{?__brp_strip_static_archive} } \
     %{?__brp_remove_la_files} \
 	/usr/lib/rpm/brp-openruyi \
 %{nil}
 
 %run_ldconfig /sbin/ldconfig
+%__brp_strip_lto /usr/lib/rpm/openruyi/brp-strip-lto %{__strip}
+%__brp_strip_static_archive /usr/lib/rpm/brp-strip-static-archive %{__strip}
 
 # find-supplements.ksyms parses this macro directly out of the spec file:
 %supplements_kernel_module() \

@@ -1,0 +1,33 @@
+tracked-by = ["@openRuyi-Project/channel-kernel"]
+
+# Preserve case and list one name per line in alphabetical order.
+specs = [
+    "bcc",
+    "bpftool",
+    "bpftrace",
+    "crash",
+    "dkms",
+    "dracut",
+    "dtc",
+    "dwarves",
+    "efitools",
+    "fwupd",
+    "fwupd-efi",
+    "kernel-hardening-checker",
+    "kexec-tools",
+    "kmod",
+    "libbpf",
+    "libtraceevent",
+    "libtracefs",
+    "linux",
+    "linux-firmware",
+    "linux-headers",
+    "linux-lts",
+    "linux-lts-kmhv2",
+    "ltp",
+    "openruyi-config-linux-dnf",
+    "openruyi-linux-build",
+    "opensbi",
+    "sparse",
+    "systemtap",
+]

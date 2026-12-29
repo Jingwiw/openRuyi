@@ -92,6 +92,11 @@ Patch2001:      2001-Add-openruyi-linux-to-X86_64Triples-and-RISCV64Tripl.patch
 # https://github.com/llvm/llvm-project/pull/216938
 Patch1000:      1000-clang-linker-wrapper-use-four-component-hip-host-triple.patch
 
+# LLVM patches
+# Match the RISC-V backend feature name to the native CPU probe.
+# https://github.com/llvm/llvm-project/pull/217794
+Patch1001:      1001-riscv-remove-experimental-from-zicfiss.patch
+
 BuildRequires:  gcc-c++
 BuildRequires:  cmake
 BuildRequires:  ninja
